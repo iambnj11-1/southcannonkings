@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getCharacter } from "@/server/db/characters";
 import { syncPassiveIncome } from "@/server/engine/passive-sync";
 import { GameShell } from "@/components/game/GameShell";
-import { CityDashboard } from "@/components/game/CityDashboard";
+import { HomeScreen } from "@/components/game/HomeScreen";
 
 export default async function CityPage() {
   let character = await getCharacter();
@@ -13,7 +13,7 @@ export default async function CityPage() {
   if (!character) redirect("/create");
   return (
     <GameShell character={character}>
-      <CityDashboard character={character} />
+      <HomeScreen character={character} />
     </GameShell>
   );
 }

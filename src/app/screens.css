@@ -1,0 +1,110 @@
+/*
+ * Compact game screens.
+ * Each tab is designed to fit the viewport without scrolling. The content area
+ * only scrolls as a safety net on very short screens.
+ */
+
+/* ---------- Fixed-viewport shell ---------- */
+.game-shell { height: 100dvh; overflow: hidden; }
+.game-main { height: 100dvh; display: flex; flex-direction: column; min-height: 0; }
+.game-hud { flex: none; }
+.game-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- Screen layout ---------- */
+.screen {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 14px;
+}
+.screen-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.screen-title h1 { margin: 0; font-family: Georgia, serif; font-size: 26px; line-height: 1.1; }
+.screen-title .eyebrow { margin: 0; font-size: 10px; }
+
+/* ---------- Segmented tabs ---------- */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); background: #0d0f12; }
+.seg button {
+  min-height: 42px; border: 0; background: transparent; color: var(--muted);
+  font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+}
+.seg button[aria-selected="true"] { color: var(--paper); background: #171512; box-shadow: inset 0 -2px 0 var(--amber); }
+.seg button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+
+/* ---------- Cards and rows ---------- */
+.card { border: 1px solid var(--line); background: var(--panel); padding: 12px 14px; display: grid; gap: 6px; }
+.card.accent { border-left: 3px solid var(--amber); }
+.card h2, .card h3 { margin: 0; font-family: Georgia, serif; font-size: 19px; line-height: 1.15; }
+.card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.card .eyebrow { margin: 0; font-size: 10px; }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.row-card {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+  min-height: 64px; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel);
+}
+.row-card h3 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 17px; line-height: 1.15; }
+.row-card.has-thumb { grid-template-columns: 56px 1fr auto; }
+.row-thumb { width: 56px; height: 56px; object-fit: cover; border: 1px solid #675036; display: block; }
+.row-card.dim { opacity: .55; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--muted); font-size: 12px; }
+.chips b { color: var(--gold); font-weight: 800; }
+.chips .heat b { color: #cf7068; }
+
+.primary-button.compact, .secondary-button.compact {
+  min-height: 42px; min-width: 84px; padding: 0 14px; font-size: 13px; white-space: nowrap;
+}
+.btn-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 14px;
+  border: 1px solid var(--amber); color: var(--paper); font-weight: 800; font-size: 13px;
+}
+.btn-link.solid { background: var(--amber); color: #120d08; }
+
+/* ---------- Home ---------- */
+.home-id { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; }
+.home-id img { width: 56px; height: 56px; object-fit: cover; object-position: center 18%; border: 1px solid #675036; display: block; }
+.home-id h1 { margin: 0; font-family: Georgia, serif; font-size: 22px; line-height: 1.1; }
+.home-id small { color: var(--muted); font-size: 12px; }
+.xp-bar { height: 5px; margin-top: 6px; background: #1d2027; }
+.xp-bar > span { display: block; height: 100%; background: var(--amber); }
+
+.tile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile {
+  position: relative; min-height: 104px; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 10px 12px; overflow: hidden; border: 1px solid var(--line); background: #0d0f12;
+}
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .7; }
+.tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(9,10,12,.95), rgba(9,10,12,.15) 70%); }
+.tile > * { position: relative; z-index: 1; }
+.tile strong { font-family: Georgia, serif; font-size: 18px; }
+.tile small, .tile .recovery-timer { color: #c2bcae; font-size: 11px; margin: 0; }
+.tile .recovery-timer.ready { color: var(--amber); }
+.tile:hover { border-color: var(--amber); }
+.link-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.link-row a {
+  display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--line); background: var(--panel); font-weight: 700; font-size: 13px;
+}
+.link-row a span { color: var(--amber); }
+
+/* ---------- Slots (Gear) ---------- */
+.slot-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.slot {
+  display: grid; place-items: center; gap: 4px; min-height: 104px; padding: 10px;
+  border: 1px dashed #675036; background: #0d0f12; text-align: center;
+}
+.slot strong { font-family: Georgia, serif; font-size: 15px; }
+.slot small { color: var(--muted); font-size: 11px; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 84px; z-index: 40; transform: translateX(-50%);
+  width: min(92vw, 420px); padding: 12px 14px; background: #1a1712; color: var(--paper);
+  border: 1px solid var(--amber); font-size: 13px; line-height: 1.4; box-shadow: 0 8px 28px rgba(0,0,0,.55);
+}
+@media (min-width: 761px) { .toast { bottom: 24px; } }
+
+/* ---------- Short phones ---------- */
+@media (max-height: 700px) {
+  .screen { gap: 8px; padding: 10px 12px; }
+  .tile { min-height: 86px; }
+  .row-card { min-height: 58px; padding: 8px 10px; }
+}

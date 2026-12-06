@@ -7,11 +7,11 @@ import marcusKing from "@/assets/characters/marcus-king.webp";
 import { RecoveryTimer } from "@/components/game/RecoveryTimer";
 
 const navigation = [
-  { href: "/city", label: "City", short: "City" },
-  { href: "/chop-shop", label: "Chop Shop", short: "Chop" },
-  { href: "/jobs", label: "Jobs", short: "Jobs" },
-  { href: "/empire", label: "Empire", short: "Empire" },
-  { href: "/character", label: "Character", short: "Profile" },
+  { href: "/city", label: "Home", short: "Home", also: ["/safe-house", "/cannon-corner", "/character"] },
+  { href: "/jobs", label: "Jobs", short: "Jobs", also: ["/chop-shop"] },
+  { href: "/fight", label: "Fight", short: "Fight", also: [] as string[] },
+  { href: "/gear", label: "Gear", short: "Gear", also: [] as string[] },
+  { href: "/turf", label: "Turf", short: "Turf", also: [] as string[] },
 ];
 
 export function GameShell({
@@ -29,6 +29,8 @@ export function GameShell({
   const jailUntil = character?.status_until ? Number(character.status_until) : 0;
   const reputation = Number(character?.reputation ?? 0);
   const reputationBand = reputation >= 250 ? "Known" : reputation >= 100 ? "Connected" : reputation >= 25 ? "Recognized" : "Unproven";
+  const isActive = (item: (typeof navigation)[number]) =>
+    pathname === item.href || item.also.includes(pathname);
 
   return (
     <div className="game-shell">
@@ -42,8 +44,8 @@ export function GameShell({
             <Link
               key={item.href}
               href={item.href}
-              className={pathname === item.href ? "nav-item active" : "nav-item"}
-              aria-current={pathname === item.href ? "page" : undefined}
+              className={isActive(item) ? "nav-item active" : "nav-item"}
+              aria-current={isActive(item) ? "page" : undefined}
             >
               <span className="nav-icon" aria-hidden="true" />
               {item.label}
@@ -104,8 +106,8 @@ export function GameShell({
           <Link
             key={item.href}
             href={item.href}
-            className={pathname === item.href ? "mobile-nav-item active" : "mobile-nav-item"}
-            aria-current={pathname === item.href ? "page" : undefined}
+            className={isActive(item) ? "mobile-nav-item active" : "mobile-nav-item"}
+            aria-current={isActive(item) ? "page" : undefined}
           >
             <span aria-hidden="true" />
             {item.short}

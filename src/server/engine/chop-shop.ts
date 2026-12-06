@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { CHOP_VEHICLES, type ChopVehicle } from "@/server/catalog/chop-shop";
+import { CHOP_ENERGY_COST, CHOP_VEHICLES, type ChopVehicle } from "@/server/catalog/chop-shop";
 import { applyXp } from "@/server/engine/progression";
 import { getBustArrestChance, randomPercent as randomHeatPercent } from "@/server/engine/heat";
 
@@ -66,7 +66,7 @@ export async function boostVehicle(characterId: string, vehicleKey: string) {
     return { ok: false as const, reason: "This bay is already in use." };
   }
 
-  const energyCost = 12;
+  const energyCost = CHOP_ENERGY_COST;
   if (character.energy < energyCost) return { ok: false as const, reason: "Not enough Energy." };
 
   const mechanicBonus = character.origin_archetype === "mechanic" ? 8 : 0;

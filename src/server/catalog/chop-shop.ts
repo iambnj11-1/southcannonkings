@@ -7,6 +7,8 @@ export interface ChopVehicle {
   riskPercent: number;
 }
 
+export const CHOP_ENERGY_COST = 12;
+
 export const CHOP_VEHICLES: ChopVehicle[] = [
   {
     key: "old_school_sedan",
