@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import marcusKing from "@/assets/characters/marcus-king.webp";
+import { RecoveryTimer } from "@/components/game/RecoveryTimer";
 
 const navigation = [
   { href: "/city", label: "City", short: "City" },
@@ -80,6 +81,7 @@ export function GameShell({
           <div className="hud-resource">
             <span>Energy</span>
             <strong>{Number(character?.energy ?? 0)} / {Number(character?.max_energy ?? 100)}</strong>
+            <RecoveryTimer lastRestedAt={character?.last_rested_at ? Number(character.last_rested_at) : null} />
           </div>
           <div className="hud-resource heat">
             <span>Heat · {heatBand}</span>

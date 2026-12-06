@@ -196,6 +196,14 @@ export function CityDashboard({ character }: { character: Record<string, unknown
             status="available"
             actionLabel="View Armory"
           />
+        </div>
+
+        <details className="locked-locations">
+          <summary>
+            <span>Coming later</span>
+            <small>7 locations · unlock as you grow</small>
+          </summary>
+          <div className="location-grid visual-location-grid">
           <LocationCard
             image={privateAirfield}
             eyebrow="District 02"
@@ -252,7 +260,8 @@ export function CityDashboard({ character }: { character: Record<string, unknown
             status="future"
             actionLabel="Locked"
           />
-        </div>
+          </div>
+        </details>
       </section>
 
       <section className="district-map-section" aria-labelledby="district-map-heading">

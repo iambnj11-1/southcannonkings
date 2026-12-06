@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
+import { FREE_NAP_COOLDOWN_MS, SAFE_HOUSE_REST_COOLDOWN_MS } from "@/server/catalog/recovery";
 
 export function SafeHouse({
   energy,
@@ -47,7 +48,7 @@ export function SafeHouse({
         <section className="safe-house-card">
           <p className="eyebrow">Full recovery</p>
           <h2>Safe House Rest</h2>
-          <p>Restore full Energy and reset recovery status. Available once every 30 minutes.</p>
+          <p>Restore full Energy and reset recovery status. Available once every {SAFE_HOUSE_REST_COOLDOWN_MS / 60000} minutes.</p>
           <button className="primary-button" type="button" onClick={() => recover("safe-house")} disabled={busy}>
             Rest
           </button>
@@ -55,7 +56,7 @@ export function SafeHouse({
         <section className="safe-house-card fallback">
           <p className="eyebrow">Free fallback</p>
           <h2>Close your eyes</h2>
-          <p>Take a short nap for +15 Energy. This action has its own 5-minute cooldown.</p>
+          <p>Take a short nap for +15 Energy. This action has its own {FREE_NAP_COOLDOWN_MS / 60000}-minute cooldown.</p>
           <button className="secondary-button" type="button" onClick={() => recover("nap")} disabled={busy}>
             Take a nap
           </button>

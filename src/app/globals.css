@@ -266,6 +266,18 @@ a { color: inherit; text-decoration: none; }
 }
 .hero-skyline { position: absolute; inset: 0; opacity: .25; }
 .district-identity { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; gap: 20px; }
+.locked-locations { margin-top: 18px; border: 1px solid var(--line); background: #0d0f12; }
+.locked-locations > summary {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; cursor: pointer; list-style: none; color: var(--paper);
+}
+.locked-locations > summary::-webkit-details-marker { display: none; }
+.locked-locations > summary span { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; color: var(--amber); }
+.locked-locations > summary small { color: var(--muted); }
+.locked-locations > summary::after { content: "+"; color: var(--amber); font-weight: 900; margin-left: auto; padding-left: 12px; }
+.locked-locations[open] > summary::after { content: "–"; }
+.locked-locations > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.locked-locations > .location-grid { padding: 0 16px 16px; }
 .district-copy { flex: 1 1 280px; min-width: 0; }
 .district-copy h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(40px, 6vw, 92px); line-height: .9; overflow-wrap: anywhere; }
 .district-copy > p:last-child { color: #c2bcae; max-width: 500px; }
@@ -518,6 +530,8 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid #675036;
 }
 .hud-player span { display: grid; min-width: 0; }
+.recovery-timer { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; letter-spacing: .04em; white-space: nowrap; }
+.recovery-timer.ready { color: var(--amber); }
 .hud-player small { color: var(--amber); font-size: 9px; text-transform: uppercase; }
 .hud-player strong { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .upgrade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
@@ -644,7 +658,8 @@ a { color: inherit; text-decoration: none; }
   }
   .hud-resource { padding: 7px 8px; }
   .hud-player { display: none; }
-  .hud-resource:nth-child(n+5) { display: none; }
+  /* Keep the vitals (Cash, Health, Energy, Heat); hide Bank, Rep, Level on phones */
+  .hud-resource:nth-child(3), .hud-resource:nth-child(n+7) { display: none; }
   .hud-resource strong { font-size: 11px; }
   .game-content { min-height: calc(100vh - 130px); }
   .mobile-nav {
@@ -667,6 +682,12 @@ a { color: inherit; text-decoration: none; }
   .attribute-row { grid-template-columns: 110px 30px 1fr; }
   .district-hero { min-height: 360px; padding: 24px 20px; }
   .district-identity { align-items: end; gap: 12px; }
+  .player-hero.city { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; min-width: 0; width: 100%; min-height: 170px; }
+  .player-hero.city .player-hero-image { min-height: 170px; }
+  .player-hero.city .player-hero-copy h2 { font-size: 28px; margin-bottom: 10px; }
+  .player-hero.city .player-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .player-hero.city .player-hero-stats div:nth-child(2) { border-right: 0; }
+  .player-hero.city .player-hero-stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .character-portrait.compact { width: 112px; min-height: 170px; }
   .district-copy h1 { font-size: 46px; }
   .city-command-grid { grid-template-columns: 1fr; padding: 16px 20px 0; }

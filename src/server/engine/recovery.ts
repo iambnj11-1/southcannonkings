@@ -1,8 +1,11 @@
 import { env } from "cloudflare:workers";
+import {
+  FREE_NAP_COOLDOWN_MS,
+  FREE_NAP_ENERGY,
+  SAFE_HOUSE_REST_COOLDOWN_MS,
+} from "@/server/catalog/recovery";
 
-export const SAFE_HOUSE_REST_COOLDOWN_MS = 45 * 60 * 1000;
-export const FREE_NAP_COOLDOWN_MS = 10 * 60 * 1000;
-export const FREE_NAP_ENERGY = 15;
+export { FREE_NAP_COOLDOWN_MS, FREE_NAP_ENERGY, SAFE_HOUSE_REST_COOLDOWN_MS };
 
 interface RecoveryDatabase {
   prepare(query: string): {
