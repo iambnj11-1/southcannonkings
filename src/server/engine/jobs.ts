@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
-import { STREET_JOBS, type StreetJobKey } from "@/server/catalog/jobs";
+import { attributeColumn as columnFor, findStreetJob, findTier } from "@/server/catalog/jobs";
 import { applyXp } from "@/server/engine/progression";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
-import { streetJobSuccessChance } from "@/server/engine/job-math";
+import { EVENT_HEAT_SPIKE, EVENT_TIPOFF_ENERGY, jobPayout, rollJobEvent, streetJobSuccessChance } from "@/server/engine/job-math";
 import { getHeatBand, getStreetArrestChance, randomPercent } from "@/server/engine/heat";
 
 interface JobsDatabase {
@@ -16,10 +16,11 @@ interface JobsDatabase {
   batch<T = unknown>(statements: unknown[]): Promise<T[]>;
 }
 
-export async function runStreetJob(characterId: string, jobKey: StreetJobKey) {
+export async function runStreetJob(characterId: string, jobKey: string) {
   const database = (env as unknown as { DB: JobsDatabase }).DB;
-  const job = STREET_JOBS.find((entry) => entry.key === jobKey);
+  const job = findStreetJob(jobKey);
   if (!job) return { ok: false as const, reason: "Unknown street job." };
+  const tier = findTier(job.tier);
 
   const character = await database
     .prepare(
@@ -33,18 +34,22 @@ export async function runStreetJob(characterId: string, jobKey: StreetJobKey) {
   if (character.status === "jail" && jailUntil > Date.now()) {
     return { ok: false as const, reason: "This character is in Jail." };
   }
+  if (Number(character.level) < tier.minLevel) {
+    return { ok: false as const, reason: `${job.name} unlocks at Level ${tier.minLevel}.` };
+  }
   if (Number(character.energy) < job.energyCost) {
     return { ok: false as const, reason: "Not enough Energy." };
   }
 
-  const attributeColumn = job.attribute === "streetSmarts" ? "street_smarts" : job.attribute;
+  const attributeColumn = columnFor(job.attribute);
   const attributeValue = Number(character[attributeColumn] ?? 5);
   const bonuses = await getPlayerBonuses(characterId);
   const successChance = streetJobSuccessChance(attributeValue, Number(character.heat), bonuses.jobSuccess);
   const succeeded = randomPercent() < successChance;
-  const payout = succeeded ? job.basePayout : Math.floor(job.basePayout * 0.35);
+  const event = succeeded ? rollJobEvent(randomPercent()) : null;
+  const payout = jobPayout(job.basePayout, succeeded, tier.failPayoutShare, event);
   // Tires on your whip shave Heat off every job (never below 1).
-  let heatGain = Math.max(1, (succeeded ? job.heatGain : job.heatGain + 2) - bonuses.heatReduction);
+  let heatGain = Math.max(1, (succeeded ? job.heatGain : job.heatGain + tier.failExtraHeat) - bonuses.heatReduction);
   if (job.key === "courier" && succeeded) {
     const recent = await database
       .prepare(
@@ -54,6 +59,8 @@ export async function runStreetJob(characterId: string, jobKey: StreetJobKey) {
       .first<{ count: number }>();
     if (Number(recent?.count ?? 0) >= 4) heatGain = 3;
   }
+  if (event === "heat") heatGain += EVENT_HEAT_SPIKE;
+  const energySpent = Math.max(0, job.energyCost - (event === "tipoff" ? EVENT_TIPOFF_ENERGY : 0));
   const xpGain = succeeded ? job.xpGain : Math.floor(job.xpGain * 0.5);
   const attributeGain = succeeded ? 1 : 0;
   const progression = applyXp(
@@ -62,7 +69,10 @@ export async function runStreetJob(characterId: string, jobKey: StreetJobKey) {
     xpGain,
   );
   const newHeat = Math.min(100, Number(character.heat) + heatGain);
-  const arrested = randomPercent() < getStreetArrestChance(newHeat);
+  const heatArrest = randomPercent() < getStreetArrestChance(newHeat);
+  // A failed higher-tier job can also get you caught, whatever your Heat.
+  const failArrest = !succeeded && tier.failArrestChance > 0 && randomPercent() < tier.failArrestChance;
+  const arrested = heatArrest || failArrest;
   const arrestLoss = arrested
     ? Math.min(100, Math.floor((Number(character.cash) + payout) * 0.1))
     : 0;
@@ -95,7 +105,7 @@ export async function runStreetJob(characterId: string, jobKey: StreetJobKey) {
     )
     .bind(
       netPayout,
-      job.energyCost,
+      energySpent,
       heatGain,
       progression.xp,
       progression.level,
@@ -160,6 +170,9 @@ export async function runStreetJob(characterId: string, jobKey: StreetJobKey) {
     arrested,
     arrestLoss,
     partsReward: Boolean(partsReward),
+    event,
+    bonusCash: event === "bonus" ? payout - job.basePayout : 0,
+    energyRefund: job.energyCost - energySpent,
     riskPreview: job.key === "lookout" && succeeded
       ? {
           heatBand: getHeatBand(newHeat),

@@ -142,6 +142,18 @@ button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px
 }
 .amount:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 
+/* ---------- Job tiers ---------- */
+.tier-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tier {
+  display: grid; place-items: center; gap: 1px; min-height: 48px; padding: 6px; color: var(--paper); font: inherit; cursor: pointer;
+  border: 1px solid var(--line); background: #0d0f12;
+}
+.tier strong { font-family: Georgia, serif; font-size: 17px; line-height: 1; }
+.tier small { color: var(--muted); font-size: 10px; }
+.tier.dim { opacity: .6; }
+.tier[aria-selected="true"] { border-color: var(--amber); background: #171512; box-shadow: inset 0 -2px 0 var(--amber); opacity: 1; }
+.tier:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 84px; z-index: 40; transform: translateX(-50%);

@@ -9,7 +9,7 @@ export default async function JobsPage() {
   if (!character) redirect("/create");
   return (
     <GameShell character={character}>
-      <JobsScreen jobOdds={await getStreetJobOdds(character)} />
+      <JobsScreen jobOdds={await getStreetJobOdds(character)} level={Number(character.level)} />
     </GameShell>
   );
 }

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CRIB_LEVELS, SECURITY_LEVELS } from "@/server/catalog/crib";
 import { createCharacter } from "@/server/db/characters";
 import { deposit, getCrib, upgradeHome, upgradeSecurity, withdraw } from "@/server/engine/crib";
@@ -173,8 +173,14 @@ describe("crib upgrades (real SQL)", () => {
     expect((await upgradeHome("c1")).ok).toBe(true);
 
     expect(garageSize((await getCrib("c1")).level)).toBe(4);
+    // Pin the rolls so the steal succeeds: first roll passes the odds, the rest pick a car and condition.
+    vi.spyOn(crypto, "getRandomValues").mockImplementation(((array: Uint32Array) => {
+      array[0] = 0;
+      return array;
+    }) as typeof crypto.getRandomValues);
     expect((await stealCar("c1")).ok).toBe(true);
     expect(await getCars("c1")).toHaveLength(4);
+    vi.restoreAllMocks();
   });
 });
 

@@ -10,10 +10,12 @@ type Tab = "street" | "chop";
 export function JobsScreen({
   initialTab = "street",
   jobOdds,
+  level,
 }: {
   initialTab?: Tab;
   /** Success chance per street job, from the server. */
   jobOdds: Record<string, number>;
+  level: number;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const { toast, show } = useToast();
@@ -28,7 +30,7 @@ export function JobsScreen({
         <button type="button" role="tab" aria-selected={tab === "street"} onClick={() => setTab("street")}>Street</button>
         <button type="button" role="tab" aria-selected={tab === "chop"} onClick={() => setTab("chop")}>Chop Shop</button>
       </div>
-      {tab === "street" ? <StreetJobsList onMessage={show} odds={jobOdds} /> : <ChopShopView onMessage={show} />}
+      {tab === "street" ? <StreetJobsList onMessage={show} odds={jobOdds} level={level} /> : <ChopShopView onMessage={show} />}
       {toast}
     </div>
   );

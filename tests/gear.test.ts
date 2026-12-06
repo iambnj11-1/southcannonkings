@@ -5,10 +5,10 @@ import { checkGearPurchase, gearBonuses } from "@/server/engine/gear-math";
 import { createTestDb, insertCharacter, readCharacter } from "./support/test-db";
 
 describe("gear catalog", () => {
-  it("has three tiers per slot with rising price, level and bonus", () => {
+  it("has four tiers per slot with rising price, level and bonus", () => {
     for (const slot of ["weapon", "armor"]) {
       const items = GEAR.filter((item) => item.slot === slot);
-      expect(items.map((item) => item.tier)).toEqual([1, 2, 3]);
+      expect(items.map((item) => item.tier)).toEqual([1, 2, 3, 4]);
       for (let i = 1; i < items.length; i++) {
         expect(items[i].price).toBeGreaterThan(items[i - 1].price);
         expect(items[i].minLevel).toBeGreaterThanOrEqual(items[i - 1].minLevel);

@@ -9,7 +9,7 @@ export default async function ChopShopPage() {
   if (!character) redirect("/create");
   return (
     <GameShell character={character}>
-      <JobsScreen initialTab="chop" jobOdds={await getStreetJobOdds(character)} />
+      <JobsScreen initialTab="chop" jobOdds={await getStreetJobOdds(character)} level={Number(character.level)} />
     </GameShell>
   );
 }
