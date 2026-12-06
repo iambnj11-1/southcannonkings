@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { MAX_PROPERTY_LEVEL, PROPERTIES, findProperty } from "@/server/catalog/properties";
 import { calculatePassiveIncome, hourlyIncome, upgradeCost, type OwnedProperty } from "@/server/engine/turf-math";
 import { CribPanel } from "@/components/game/CribPanel";
+import { CrewPanel, type RiskSummary } from "@/components/game/CrewPanel";
 import { useToast } from "@/components/shared/useToast";
-import type { CribState } from "@/server/engine/crib-math";
+import type { CribState, CrewMember } from "@/server/engine/crib-math";
 
 export function TurfScreen({
   owned,
@@ -14,6 +15,8 @@ export function TurfScreen({
   cash,
   bank,
   crib,
+  crew,
+  risk,
   syncedAt,
 }: {
   owned: Record<string, OwnedProperty>;
@@ -21,10 +24,12 @@ export function TurfScreen({
   cash: number;
   bank: number;
   crib: CribState;
+  crew: CrewMember[];
+  risk: RiskSummary;
   syncedAt: number;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"income" | "crib">("income");
+  const [tab, setTab] = useState<"income" | "crib" | "crew">("income");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const { toast, show } = useToast();
@@ -62,11 +67,11 @@ export function TurfScreen({
     <div className="screen">
       <div className="screen-title">
         <h1>Turf</h1>
-        <p className="eyebrow">{tab === "income" ? `$${perHour.toLocaleString()} / hr` : "Your home"}</p>
+        <p className="eyebrow">{tab === "income" ? `$${perHour.toLocaleString()} / hr` : tab === "crib" ? "Your home" : "Your people"}</p>
       </div>
 
       <div className="seg" role="tablist" aria-label="Turf">
-        {([["income", "Income"], ["crib", "Crib"]] as const).map(([key, label]) => (
+        {([["income", "Income"], ["crib", "Crib"], ["crew", "Crew"]] as const).map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
             {label}
           </button>
@@ -74,6 +79,7 @@ export function TurfScreen({
       </div>
 
       {tab === "crib" && <CribPanel crib={crib} cash={cash} bank={bank} level={level} show={show} />}
+      {tab === "crew" && <CrewPanel crew={crew} risk={risk} level={level} cash={cash} show={show} />}
 
       {tab === "income" && (
       <>

@@ -127,3 +127,15 @@ export const cribs = sqliteTable("cribs", {
   level: integer("level").notNull().default(1),
   security: integer("security").notNull().default(0),
 });
+
+export const characterOgs = sqliteTable(
+  "character_ogs",
+  {
+    id: text("id").primaryKey(),
+    characterId: text("character_id").notNull().references(() => characters.id, { onDelete: "cascade" }),
+    ogKey: text("og_key").notNull(),
+    injuredUntil: integer("injured_until"),
+    hiredAt: integer("hired_at").notNull(),
+  },
+  (table) => [uniqueIndex("character_og_unique").on(table.characterId, table.ogKey)],
+);

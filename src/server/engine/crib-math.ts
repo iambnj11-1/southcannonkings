@@ -1,3 +1,4 @@
+import { findOg, healCost, type Og } from "@/server/catalog/ogs";
 import { CRIB_LEVELS, DEPOSIT_FEE_RATE, SECURITY_LEVELS, findCribLevel, findSecurityLevel } from "@/server/catalog/crib";
 
 export interface CribState {
@@ -52,4 +53,61 @@ export function checkSecurityUpgrade(input: { crib: CribState; level: number; ca
   if (input.level < next.minLevel) return { ok: false, reason: `${next.name} unlocks at Level ${next.minLevel}.` };
   if (input.cash < next.price) return { ok: false, reason: "Not enough cash." };
   return { ok: true, cost: next.price, toLevel: next.level };
+}
+
+export interface CrewMember {
+  key: string;
+  injuredUntil: number | null;
+}
+
+export const isHealthy = (member: CrewMember, now: number) => member.injuredUntil === null || member.injuredUntil <= now;
+
+/** Lookout points (cut the raid chance) and Muscle points (add Defense) from healthy crew only. */
+export function crewBonuses(crew: CrewMember[], now: number) {
+  let lookout = 0;
+  let muscle = 0;
+  for (const member of crew) {
+    const og = findOg(member.key);
+    if (!og || !isHealthy(member, now)) continue;
+    if (og.role === "lookout") lookout += og.power;
+    else muscle += og.power;
+  }
+  return { lookout, muscle };
+}
+
+/** Chance (percent per window) that a raid is attempted, kept to 0–35. */
+export function raidChance(input: { heat: number; cashOnHand: number; lookout: number }) {
+  const raw = 5 + Math.floor(input.heat / 4) + Math.floor(input.cashOnHand / 500) - input.lookout;
+  return Math.max(0, Math.min(35, raw));
+}
+
+/** How strong the crew coming for you is. */
+export function raidPower(input: { level: number; heat: number; cashOnHand: number }) {
+  return 15 + input.level * 3 + Math.floor(input.heat / 4) + Math.floor(input.cashOnHand / 1000);
+}
+
+/** Security, healthy Muscle, and Armor gear plus whip Armor tuning. */
+export function totalDefense(input: { security: number; muscle: number; armor: number }) {
+  return securityDefense(input.security) + input.muscle + input.armor;
+}
+
+type CrewCheck = { ok: true; cost: number } | { ok: false; reason: string };
+
+export function checkHire(input: { og?: Og; level: number; cash: number; crewCount: number; slots: number; alreadyHired: boolean }): CrewCheck {
+  const { og, level, cash, crewCount, slots, alreadyHired } = input;
+  if (!og) return { ok: false, reason: "Unknown OG." };
+  if (alreadyHired) return { ok: false, reason: `${og.name} already works for you.` };
+  if (level < og.minLevel) return { ok: false, reason: `${og.name} will work with you at Level ${og.minLevel}.` };
+  if (crewCount >= slots) return { ok: false, reason: "Your crib has no room for more crew. Upgrade your home." };
+  if (cash < og.price) return { ok: false, reason: "Not enough cash." };
+  return { ok: true, cost: og.price };
+}
+
+export function checkHeal(input: { og?: Og; member?: CrewMember; cash: number; now: number }): CrewCheck {
+  const { og, member, cash, now } = input;
+  if (!og || !member) return { ok: false, reason: "That OG isn't on your crew." };
+  if (isHealthy(member, now)) return { ok: false, reason: `${og.name} isn't hurt.` };
+  const cost = healCost(og);
+  if (cash < cost) return { ok: false, reason: "Not enough cash." };
+  return { ok: true, cost };
 }

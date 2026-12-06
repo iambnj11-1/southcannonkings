@@ -181,3 +181,12 @@ Each step is committed and testable on its own. B3 comes last so you can see the
 - **Home and Security** upgrades are in, with the level gates and prices from the tables above.
 - **Garage size** now comes from your Crib level (3, 4, 5) in both the Steal action and the Whip screen.
 - Everything is atomic and double-click safe, like Gear, Turf and Whip.
+
+## As built: B2 (Crew)
+
+- Turf now has **Income | Crib | Crew**.
+- Migration `0008_crew.sql` adds the `character_ogs` table. An OG can only be hired once per character.
+- **Hiring:** the four OGs, with level gates, prices and the crew-slot limit from the Crib level. Hire is one batch, double-click safe, and two different OGs hired at once with one slot can never both go through.
+- **Healing:** an injured OG heals on their own after 30 minutes, or you pay 15% of their hire price to heal right away. Nothing injures an OG yet; that arrives with raids in B3.
+- **Risk card** on the Crew tab shows raid chance per 3 hours, your Defense against a typical raid, your crew count, and the lookout reduction. The numbers use the final raid formulas from this plan, so you can see them before raids exist.
+- Found and fixed while testing: a double-click on Heal charged twice, because the second click saw the first click's log row. Heal now marks the OG inside one batch so only a click that actually heals can charge.
