@@ -32,7 +32,14 @@ function getObjective(cash: number, securityLevel: number, busy: boolean) {
   return { title: "Improve Chop Shop Tools", detail: "Tools 2 adds payout and rare-part chances.", action: "Upgrade", href: "/chop-shop" };
 }
 
-export function HomeScreen({ character }: { character: Record<string, unknown> }) {
+export function HomeScreen({
+  character,
+  raidAlert = null,
+}: {
+  character: Record<string, unknown>;
+  /** Raids you haven't looked at yet. */
+  raidAlert?: { count: number; lost: number } | null;
+}) {
   const [jobs, setJobs] = useState<ChopJob[]>([]);
   const [facility, setFacility] = useState<Record<string, unknown> | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -73,6 +80,13 @@ export function HomeScreen({ character }: { character: Record<string, unknown> }
           <div className="xp-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (xp / xpNeeded) * 100)}%` }} /></div>
         </div>
       </Link>
+
+      {raidAlert && (
+        <Link className="raid-alert" href="/turf">
+          <span>Raid at the crib{raidAlert.count > 1 ? `s (${raidAlert.count})` : ""}{raidAlert.lost > 0 ? ` · -$${raidAlert.lost.toLocaleString()}` : " · held"}</span>
+          <b>See</b>
+        </Link>
+      )}
 
       <section className="card accent" aria-label="Next objective">
         <p className="eyebrow">Next up</p>

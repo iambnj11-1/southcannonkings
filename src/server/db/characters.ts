@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { applyEnergyRegen } from "@/server/engine/energy";
+import { resolveRaids } from "@/server/engine/raids";
 import { STARTER_CAR_CONDITION, STARTER_CAR_KEY } from "@/server/catalog/cars";
 
 interface CharacterDatabase {
@@ -20,8 +21,10 @@ export async function getCharacter() {
     .prepare("SELECT * FROM characters WHERE user_id = ?")
     .bind(LOCAL_USER_ID)
     .first<Record<string, unknown>>();
-  // Every page and action loads the character first, so Energy is always current.
-  return row ? applyEnergyRegen(row) : null;
+  // Every page and action loads the character first, so Energy is always current,
+  // and any raids that came due while you were away are resolved before you see anything.
+  if (!row) return null;
+  return resolveRaids(await applyEnergyRegen(row));
 }
 
 export async function createCharacter(input: {

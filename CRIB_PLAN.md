@@ -190,3 +190,17 @@ Each step is committed and testable on its own. B3 comes last so you can see the
 - **Healing:** an injured OG heals on their own after 30 minutes, or you pay 15% of their hire price to heal right away. Nothing injures an OG yet; that arrives with raids in B3.
 - **Risk card** on the Crew tab shows raid chance per 3 hours, your Defense against a typical raid, your crew count, and the lookout reduction. The numbers use the final raid formulas from this plan, so you can see them before raids exist.
 - Found and fixed while testing: a double-click on Heal charged twice, because the second click saw the first click's log row. Heal now marks the OG inside one batch so only a click that actually heals can charge.
+
+## As built: B3 (Raids)
+
+Built as planned, with the plan's defaults. The Crib is now complete.
+
+- Migration `0009_raids.sql` adds `characters.last_raid_check_at` and the `raid_reports` table.
+- **Lazy raids:** `getCharacter()` resolves any raids that came due, so every page and action sees an up-to-date character. One roll per full 3-hour window, at most 3 rolls after a long absence, and the clock always moves forward by every window that passed.
+- **First load starts the clock** without rolling. Your existing character's clock started the first time the page loaded after this update, so nothing happened retroactively and the first raid roll can come 3 hours later.
+- **Rules** match the plan: raid chance, power and Defense formulas, the margin swing of -10 to +10, Held / Hit (10 to 20%) / Bad night (25 to 40%, car -15 condition, one healthy OG hurt for 30 minutes). Bank cash is never touched, cars are never destroyed (condition never below 10), and a raid never takes more than 40% of cash on hand.
+- **Two additions to the plan:**
+  - **Level 3 grace period.** No raids below Level 3. A brand-new character has almost no way to defend yet, and Lil' Dre, the first lookout, unlocks at Level 3.
+  - **Injury time** counts from when the raid is shown to you, not from when it happened, so you always have a real window to heal.
+- **Reports:** a card on top of Turf and a one-line alert on Home until you press "Got it". The card summarizes all raids you missed.
+- **Race safety:** two page loads at once cannot raid you twice, even if their dice come out differently. The clock move gates every other statement in the batch, so a load that loses the race changes nothing.

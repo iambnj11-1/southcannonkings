@@ -6,8 +6,10 @@ import { MAX_PROPERTY_LEVEL, PROPERTIES, findProperty } from "@/server/catalog/p
 import { calculatePassiveIncome, hourlyIncome, upgradeCost, type OwnedProperty } from "@/server/engine/turf-math";
 import { CribPanel } from "@/components/game/CribPanel";
 import { CrewPanel, type RiskSummary } from "@/components/game/CrewPanel";
+import { RaidReportCard } from "@/components/game/RaidReportCard";
 import { useToast } from "@/components/shared/useToast";
 import type { CribState, CrewMember } from "@/server/engine/crib-math";
+import type { RaidReport } from "@/server/engine/raid-report";
 
 export function TurfScreen({
   owned,
@@ -17,6 +19,7 @@ export function TurfScreen({
   crib,
   crew,
   risk,
+  reports,
   syncedAt,
 }: {
   owned: Record<string, OwnedProperty>;
@@ -26,6 +29,7 @@ export function TurfScreen({
   crib: CribState;
   crew: CrewMember[];
   risk: RiskSummary;
+  reports: RaidReport[];
   syncedAt: number;
 }) {
   const router = useRouter();
@@ -69,6 +73,8 @@ export function TurfScreen({
         <h1>Turf</h1>
         <p className="eyebrow">{tab === "income" ? `$${perHour.toLocaleString()} / hr` : tab === "crib" ? "Your home" : "Your people"}</p>
       </div>
+
+      <RaidReportCard reports={reports} />
 
       <div className="seg" role="tablist" aria-label="Turf">
         {([["income", "Income"], ["crib", "Crib"], ["crew", "Crew"]] as const).map(([key, label]) => (

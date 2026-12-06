@@ -33,6 +33,7 @@ export const characters = sqliteTable("characters", {
   recoveryDiscountLevel: integer("recovery_discount_level").notNull().default(0),
   lastSyncedAt: integer("last_synced_at").notNull(),
   energySyncedAt: integer("energy_synced_at").notNull().default(0),
+  lastRaidCheckAt: integer("last_raid_check_at").notNull().default(0),
   createdAt: integer("created_at").notNull(),
 });
 
@@ -139,3 +140,16 @@ export const characterOgs = sqliteTable(
   },
   (table) => [uniqueIndex("character_og_unique").on(table.characterId, table.ogKey)],
 );
+
+export const raidReports = sqliteTable("raid_reports", {
+  id: text("id").primaryKey(),
+  characterId: text("character_id").notNull().references(() => characters.id, { onDelete: "cascade" }),
+  occurredAt: integer("occurred_at").notNull(),
+  outcome: text("outcome").notNull(),
+  cashLost: integer("cash_lost").notNull().default(0),
+  carDamage: integer("car_damage").notNull().default(0),
+  ogKey: text("og_key"),
+  defense: integer("defense").notNull(),
+  power: integer("power").notNull(),
+  seen: integer("seen").notNull().default(0),
+});

@@ -4,6 +4,7 @@ import { getOwnedProperties } from "@/server/engine/turf";
 import { getCrib } from "@/server/engine/crib";
 import { getCrew } from "@/server/engine/crew";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
+import { getUnseenReports } from "@/server/engine/raids";
 import { crewBonuses, crewSlots, raidChance, raidPower, totalDefense } from "@/server/engine/crib-math";
 import { GameShell } from "@/components/game/GameShell";
 import { TurfScreen } from "@/components/game/TurfScreen";
@@ -12,7 +13,13 @@ export default async function TurfPage() {
   const character = await getCharacter();
   if (!character) redirect("/create");
   const id = String(character.id);
-  const [owned, crib, crew, bonuses] = await Promise.all([getOwnedProperties(id), getCrib(id), getCrew(id), getPlayerBonuses(id)]);
+  const [owned, crib, crew, bonuses, reports] = await Promise.all([
+    getOwnedProperties(id),
+    getCrib(id),
+    getCrew(id),
+    getPlayerBonuses(id),
+    getUnseenReports(id),
+  ]);
 
   const cash = Number(character.cash);
   const heat = Number(character.heat ?? 0);
@@ -36,6 +43,7 @@ export default async function TurfPage() {
         crib={crib}
         crew={crew}
         risk={risk}
+        reports={reports}
         syncedAt={Number(character.last_synced_at)}
       />
     </GameShell>

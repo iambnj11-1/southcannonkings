@@ -1,4 +1,5 @@
 import { findOg, healCost, type Og } from "@/server/catalog/ogs";
+import { BAD_LOSS_PERCENT, BAD_MARGIN, HIT_LOSS_PERCENT, MAX_LOSS_PERCENT, RAID_SWING, type RaidOutcome } from "@/server/catalog/raids";
 import { CRIB_LEVELS, DEPOSIT_FEE_RATE, SECURITY_LEVELS, findCribLevel, findSecurityLevel } from "@/server/catalog/crib";
 
 export interface CribState {
@@ -110,4 +111,26 @@ export function checkHeal(input: { og?: Og; member?: CrewMember; cash: number; n
   const cost = healCost(og);
   if (cash < cost) return { ok: false, reason: "Not enough cash." };
   return { ok: true, cost };
+}
+
+/** Defense minus raid power, plus a random swing of -10 to +10. `roll` is 0–99. */
+export function raidMargin(defense: number, power: number, roll: number) {
+  return defense - power + (Math.floor((roll * (2 * RAID_SWING + 1)) / 100) - RAID_SWING);
+}
+
+export function raidOutcome(margin: number): RaidOutcome {
+  if (margin >= 0) return "held";
+  return margin >= BAD_MARGIN ? "hit" : "bad";
+}
+
+/** Percent of cash on hand a raid takes. `roll` is 0–99. Zero when the raid is held. */
+export function raidLossPercent(outcome: RaidOutcome, roll: number) {
+  if (outcome === "held") return 0;
+  const range = outcome === "hit" ? HIT_LOSS_PERCENT : BAD_LOSS_PERCENT;
+  return Math.min(MAX_LOSS_PERCENT, range.min + Math.floor((roll * (range.max - range.min + 1)) / 100));
+}
+
+/** Whole dollars lost, never more than you have. */
+export function raidLoss(cashOnHand: number, percent: number) {
+  return Math.max(0, Math.min(cashOnHand, Math.floor((cashOnHand * percent) / 100)));
 }
