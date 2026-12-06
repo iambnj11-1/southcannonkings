@@ -6,17 +6,24 @@ export interface CarModel {
   minLevel: number;
   /** Street-job success points the car gives while it is your whip. */
   bonus: number;
-  /** How often a stolen car is this model, among the models unlocked at your level. */
+  /** How often a stolen car is this model, among the models unlocked at your level. 0 means it is never stolen. */
   weight: number;
+  /** Highest tuning level any part can reach. 0 means this ride cannot be tuned at all. */
+  maxTune: number;
 }
 
+export const MAX_TUNE_LEVEL = 3;
+
 export const CARS: CarModel[] = [
-  { key: "old_school_delta_88", name: "Old-School Delta 88", value: 600, minLevel: 1, bonus: 3, weight: 60 },
-  { key: "cannon_coupe", name: "Cannon Coupe", value: 2000, minLevel: 5, bonus: 6, weight: 30 },
-  { key: "tuned_muscle", name: "Tuned Muscle", value: 6500, minLevel: 8, bonus: 9, weight: 10 },
+  // The starter ride: cheap, never stolen, and stock only. Tuning bonuses do not depend on a ride's
+  // price, so a tunable $120 bike would max out for pennies next to a real car.
+  { key: "old_bike", name: "Old Bike", value: 120, minLevel: 1, bonus: 1, weight: 0, maxTune: 0 },
+  { key: "old_school_delta_88", name: "Old-School Delta 88", value: 600, minLevel: 1, bonus: 3, weight: 60, maxTune: MAX_TUNE_LEVEL },
+  { key: "cannon_coupe", name: "Cannon Coupe", value: 2000, minLevel: 5, bonus: 6, weight: 30, maxTune: MAX_TUNE_LEVEL },
+  { key: "tuned_muscle", name: "Tuned Muscle", value: 6500, minLevel: 8, bonus: 9, weight: 10, maxTune: MAX_TUNE_LEVEL },
 ];
 
-export const STARTER_CAR_KEY = "old_school_delta_88";
+export const STARTER_CAR_KEY = "old_bike";
 export const STARTER_CAR_CONDITION = 80;
 
 export type TunePart = "engine" | "tires" | "paint" | "armor";
@@ -28,7 +35,6 @@ export const TUNE_PARTS: { part: TunePart; label: string; effect: string }[] = [
   { part: "armor", label: "Armor", effect: "+2 fight Defense" },
 ];
 
-export const MAX_TUNE_LEVEL = 3;
 /** Cost of tuning a part to level 1, 2, 3 as a share of the car's value. */
 export const TUNE_COST_SHARES = [0.15, 0.3, 0.45];
 /** Share of tuning money you get back when you sell. */

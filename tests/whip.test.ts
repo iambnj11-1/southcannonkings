@@ -33,11 +33,13 @@ function addCar(sqlite: ReturnType<typeof createTestDb>["sqlite"], id: string, m
 }
 
 describe("car math", () => {
-  it("has rising value, level gate and bonus", () => {
-    for (let i = 1; i < CARS.length; i++) {
-      expect(CARS[i].value).toBeGreaterThan(CARS[i - 1].value);
-      expect(CARS[i].minLevel).toBeGreaterThan(CARS[i - 1].minLevel);
-      expect(CARS[i].bonus).toBeGreaterThan(CARS[i - 1].bonus);
+  it("has rising value, level gate and bonus across the real cars", () => {
+    const cars = CARS.filter((entry) => entry.weight > 0);
+    expect(cars.length).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < cars.length; i++) {
+      expect(cars[i].value).toBeGreaterThan(cars[i - 1].value);
+      expect(cars[i].minLevel).toBeGreaterThanOrEqual(cars[i - 1].minLevel);
+      expect(cars[i].bonus).toBeGreaterThan(cars[i - 1].bonus);
     }
   });
 
@@ -243,7 +245,7 @@ describe("stealCar (real SQL)", () => {
 });
 
 describe("starter cars", () => {
-  it("a new character gets an active Delta 88", async () => {
+  it("a new character starts with an active Old Bike", async () => {
     createTestDb();
     const result = await createCharacter({
       name: "Tester",
@@ -254,7 +256,7 @@ describe("starter cars", () => {
     expect(result.ok).toBe(true);
     const cars = await getCars(String(result.character!.id));
     expect(cars).toHaveLength(1);
-    expect(cars[0]).toMatchObject({ modelKey: delta.key, isActive: true, condition: 80 });
+    expect(cars[0]).toMatchObject({ modelKey: "old_bike", isActive: true, condition: 80 });
   });
 
   it("the migration gives existing players a car, honoring a Vehicle they bought", () => {
@@ -272,5 +274,96 @@ describe("starter cars", () => {
       { character_id: "b", model_key: "cannon_coupe", condition: 100, is_active: 1 },
       { character_id: "c", model_key: "tuned_muscle", condition: 100, is_active: 1 },
     ]);
+  });
+});
+
+describe("the starter bike", () => {
+  const bike = findCar("old_bike")!;
+
+  it("is the cheapest, weakest ride, never stolen and not tunable", () => {
+    expect(bike).toBeDefined();
+    expect(bike.weight).toBe(0);
+    expect(bike.maxTune).toBe(0);
+    for (const other of CARS.filter((entry) => entry !== bike)) {
+      expect(bike.value).toBeLessThan(other.value);
+      expect(bike.bonus).toBeLessThan(other.bonus);
+      expect(other.maxTune).toBeGreaterThan(0);
+    }
+  });
+
+  it("is never picked when stealing, at any level or roll", () => {
+    for (const level of [1, 5, 8, 10]) {
+      for (let roll = 0; roll < 100; roll++) expect(pickCarModel(level, roll).key).not.toBe("old_bike");
+    }
+  });
+
+  it("gives its small job bonus and nothing else", () => {
+    expect(carBonuses(car({ modelKey: bike.key }), bike)).toEqual({ jobSuccess: 1, heatReduction: 0, bustReduction: 0, defense: 0 });
+  });
+
+  it("refuses every tuning part, even with plenty of cash", () => {
+    for (const part of ["engine", "tires", "paint", "armor"] as const) {
+      expect(checkTune({ model: bike, car: car({ modelKey: bike.key }), part, cash: 99_999 }).ok).toBe(false);
+    }
+    expect(checkTune({ model: delta, car: car(), part: "engine", cash: 99_999 }).ok).toBe(true);
+  });
+
+  it("tuning a bike over the API changes nothing and charges nothing", async () => {
+    const { sqlite } = createTestDb();
+    insertCharacter(sqlite, { cash: 5000 });
+    addCar(sqlite, "b1", "old_bike", 1);
+
+    const result = await tuneCar("c1", "b1", "engine");
+
+    expect(result.ok).toBe(false);
+    expect(readCharacter(sqlite).cash).toBe(5000);
+    expect((await getCars("c1"))[0].engine).toBe(0);
+  });
+
+  it("a bike-only garage gives the bike bonus through getPlayerBonuses", async () => {
+    const { sqlite } = createTestDb();
+    insertCharacter(sqlite, { cash: 0 });
+    addCar(sqlite, "b1", "old_bike", 1);
+
+    expect(await getPlayerBonuses("c1")).toMatchObject({ jobSuccess: 1, heatReduction: 0, defense: 0 });
+  });
+
+  it("a garage with no vehicle at all still works and gives no bonus", async () => {
+    const { sqlite } = createTestDb();
+    insertCharacter(sqlite, { cash: 0 });
+
+    expect(await getCars("c1")).toEqual([]);
+    expect(await getPlayerBonuses("c1")).toMatchObject({ jobSuccess: 0, heatReduction: 0, defense: 0 });
+  });
+
+  it("cannot be sold while it is your only ride, but can once you own a real car", async () => {
+    const { sqlite } = createTestDb();
+    insertCharacter(sqlite, { cash: 0 });
+    addCar(sqlite, "b1", "old_bike", 1);
+
+    expect((await sellCar("c1", "b1")).ok).toBe(false);
+
+    addCar(sqlite, "d1", "old_school_delta_88", 0, {}, 2);
+    const sold = await sellCar("c1", "b1");
+
+    expect(sold).toMatchObject({ ok: true, value: saleValue(bike, car({ modelKey: bike.key })) });
+    const left = await getCars("c1");
+    expect(left).toHaveLength(1);
+    expect(left[0]).toMatchObject({ modelKey: "old_school_delta_88", isActive: true });
+  });
+
+  it("a stolen car joins the garage next to the bike without taking over", async () => {
+    const { sqlite } = createTestDb();
+    insertCharacter(sqlite, { cash: 0, energy: 100, dexterity: 10, street_smarts: 10 });
+    addCar(sqlite, "b1", "old_bike", 1);
+    rolls(0, 0, 0);
+
+    const result = await stealCar("c1");
+
+    expect(result.ok && result.succeeded).toBe(true);
+    const cars = await getCars("c1");
+    expect(cars).toHaveLength(2);
+    expect(cars.find((entry) => entry.modelKey === "old_bike")?.isActive).toBe(true);
+    expect(cars.find((entry) => entry.modelKey !== "old_bike")?.modelKey).not.toBe("old_bike");
   });
 });

@@ -128,3 +128,11 @@ Built as planned, with these differences:
 - **Nav:** the Gear tab is now **Inventory** (`/inventory`; `/gear` redirects there). Inventory has Gear, Whip and Items.
 - **Items** shows loose items like Cleaning Parts, read-only.
 - Selling pays value × condition ÷ 100 plus half of the tuning money. You can't sell your only car. Garage holds 3.
+
+## As built: bike start
+
+- **New characters start with an Old Bike**, not the Delta 88. It is a real garage vehicle: $120 value, +1 job success, level 1.
+- **The bike is never stolen** (`weight: 0`) and **cannot be tuned** (`maxTune: 0`). Tuning bonuses do not depend on a ride's price, so a tunable $120 bike would max out for about $430 against about $2,160 for a Delta. The Whip screen shows "Stock ride" instead of the tuning grid.
+- A stolen car joins the garage next to the bike and does not take over; you pick **Drive**. The bike can be sold once you own another ride (you still cannot sell your only one).
+- **Existing saves are untouched.** Characters who already have a Delta keep it. No migration.
+- `CarModel` gained `maxTune`, and `weight: 0` now means "never stolen".

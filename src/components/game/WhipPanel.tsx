@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { MAX_TUNE_LEVEL, STEAL_ENERGY_COST, TUNE_PARTS, findCar } from "@/server/catalog/cars";
+import { STEAL_ENERGY_COST, TUNE_PARTS, findCar } from "@/server/catalog/cars";
 import { carBonuses, saleValue, tuneCost, type Car } from "@/server/engine/car-math";
 
 export function WhipPanel({
@@ -93,10 +93,13 @@ export function WhipPanel({
               </button>
             </div>
           </div>
+          {model.maxTune === 0 ? (
+            <p className="screen-note">Stock ride. Steal or buy a real car to tune it.</p>
+          ) : (
           <div className="tune-grid">
             {TUNE_PARTS.map(({ part, label, effect }) => {
               const level = selected[part];
-              const maxed = level >= MAX_TUNE_LEVEL;
+              const maxed = level >= model.maxTune;
               const cost = maxed ? 0 : tuneCost(model, level + 1);
               return (
                 <button
@@ -106,13 +109,14 @@ export function WhipPanel({
                   disabled={busy || maxed || cash < cost}
                   onClick={() => act({ action: "tune", carId: selected.id, part }, (result) => `${result.label} upgraded to ${result.level}.`)}
                 >
-                  <strong>{label} {level}/{MAX_TUNE_LEVEL}</strong>
+                  <strong>{label} {level}/{model.maxTune}</strong>
                   <small>{effect}</small>
                   <em>{maxed ? "Maxed" : `$${cost.toLocaleString()}`}</em>
                 </button>
               );
             })}
           </div>
+          )}
         </article>
       )}
 

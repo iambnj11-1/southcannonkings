@@ -1,6 +1,5 @@
 import {
   CARS,
-  MAX_TUNE_LEVEL,
   TUNE_COST_SHARES,
   TUNE_REFUND_SHARE,
   type CarModel,
@@ -60,7 +59,8 @@ type Check = { ok: true; cost: number; toLevel: number } | { ok: false; reason: 
 export function checkTune(input: { model?: CarModel; car?: Car; part: TunePart; cash: number }): Check {
   const { model, car, part, cash } = input;
   if (!model || !car) return { ok: false, reason: "Car not found." };
-  if (car[part] >= MAX_TUNE_LEVEL) return { ok: false, reason: `That part is already maxed.` };
+  if (model.maxTune <= 0) return { ok: false, reason: `The ${model.name} can't be tuned. Get a real car.` };
+  if (car[part] >= model.maxTune) return { ok: false, reason: `That part is already maxed.` };
   const toLevel = car[part] + 1;
   const cost = tuneCost(model, toLevel);
   if (cash < cost) return { ok: false, reason: "Not enough cash." };
@@ -83,7 +83,7 @@ export function stealChance(dexterity: number, streetSmarts: number, heat: numbe
 
 /** Weighted pick among the models unlocked at this level. `roll` is 0–99. */
 export function pickCarModel(level: number, roll: number): CarModel {
-  const unlocked = CARS.filter((car) => car.minLevel <= level);
+  const unlocked = CARS.filter((car) => car.minLevel <= level && car.weight > 0);
   const total = unlocked.reduce((sum, car) => sum + car.weight, 0);
   let point = Math.floor((roll / 100) * total);
   for (const car of unlocked) {
