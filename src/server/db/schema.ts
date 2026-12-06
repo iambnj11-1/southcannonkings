@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const characters = sqliteTable("characters", {
   id: text("id").primaryKey(),
@@ -32,8 +32,19 @@ export const characters = sqliteTable("characters", {
   arrestCount: integer("arrest_count").notNull().default(0),
   recoveryDiscountLevel: integer("recovery_discount_level").notNull().default(0),
   lastSyncedAt: integer("last_synced_at").notNull(),
+  energySyncedAt: integer("energy_synced_at").notNull().default(0),
   createdAt: integer("created_at").notNull(),
 });
+
+export const characterGear = sqliteTable(
+  "character_gear",
+  {
+    characterId: text("character_id").notNull().references(() => characters.id, { onDelete: "cascade" }),
+    slot: text("slot").notNull(),
+    tier: integer("tier").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.slot] })],
+);
 
 export const chopShops = sqliteTable("chop_shops", {
   characterId: text("character_id").primaryKey().references(() => characters.id, { onDelete: "cascade" }),

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import marcusKing from "@/assets/characters/marcus-king.webp";
+import { EnergyStat } from "@/components/game/EnergyStat";
 import { RecoveryTimer } from "@/components/game/RecoveryTimer";
 
 const navigation = [
@@ -82,7 +83,11 @@ export function GameShell({
           </div>
           <div className="hud-resource">
             <span>Energy</span>
-            <strong>{Number(character?.energy ?? 0)} / {Number(character?.max_energy ?? 100)}</strong>
+            <EnergyStat
+              energy={Number(character?.energy ?? 0)}
+              maxEnergy={Number(character?.max_energy ?? 100)}
+              syncedAt={Number(character?.energy_synced_at ?? 0)}
+            />
             <RecoveryTimer lastRestedAt={character?.last_rested_at ? Number(character.last_rested_at) : null} />
           </div>
           <div className="hud-resource heat">

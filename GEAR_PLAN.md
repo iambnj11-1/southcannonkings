@@ -50,3 +50,15 @@ Follows `game-standards.md`: sinks match faucets, integer math, server authority
 5. Gear tab UI: 3 slots on top, 3 item rows for the selected slot, one Buy/Equip
    button per row. Fits one screen, no scrolling.
 6. Hook the Vehicle bonus into `runStreetJob`; tests for price, gate and double-click races.
+
+---
+
+## Decisions made while building (adjust any of these)
+
+- **Energy regen:** +1 Energy every 3 minutes, computed lazily from `energy_synced_at` (no timers). A full bar restarts the clock.
+- **Gear:** one item per slot (Weapon, Armor, Vehicle), 3 tiers each. Owning a tier equips it. No sell-back. Level gates 1 / 5 / 8. Prices $450 / $1,800 / $6,000 (Vehicle $500 / $2,000 / $6,500).
+- **Bonuses:** Weapon = Attack, Armor = Defense, Vehicle = % added to street-job success (job success is still capped at 90%).
+- **Fights:** cost 10 Energy, need 20+ Health. Win chance = clamp(10, 90, 50 + 2 × (your power − rival power)); power = 2×Strength + 2×Endurance + 2×Level + Attack + Defense. Win: payout, XP, +Heat, −5 Health. Loss: a quarter of the XP, +1 Heat, −15 Health, no cash.
+- **Purchases are atomic:** a fixed log id per character/slot/tier makes a double click or race roll the whole batch back, so nobody is charged twice.
+- **Not built yet:** the Gym screen.
+- **Tests:** `npm test` runs the game math and the real SQL against an in-memory SQLite built from `migrations/`.

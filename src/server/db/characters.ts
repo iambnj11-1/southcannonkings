@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { applyEnergyRegen } from "@/server/engine/energy";
 
 interface CharacterDatabase {
   prepare(query: string): {
@@ -14,10 +15,12 @@ export const LOCAL_USER_ID = "local-player";
 
 export async function getCharacter() {
   const database = (env as unknown as { DB: CharacterDatabase }).DB;
-  return database
+  const row = await database
     .prepare("SELECT * FROM characters WHERE user_id = ?")
     .bind(LOCAL_USER_ID)
     .first<Record<string, unknown>>();
+  // Every page and action loads the character first, so Energy is always current.
+  return row ? applyEnergyRegen(row) : null;
 }
 
 export async function createCharacter(input: {

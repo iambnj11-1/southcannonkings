@@ -4,7 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { STREET_JOBS } from "@/server/catalog/jobs";
 
-export function StreetJobsList({ onMessage }: { onMessage: (text: string) => void }) {
+export function StreetJobsList({
+  onMessage,
+  odds,
+}: {
+  onMessage: (text: string) => void;
+  odds: Record<string, number>;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -36,6 +42,7 @@ export function StreetJobsList({ onMessage }: { onMessage: (text: string) => voi
           <div>
             <h3>{job.name}</h3>
             <div className="chips">
+              <span><b>{odds[job.key]}%</b> win</span>
               <span><b>{job.energyCost}</b> Energy</span>
               <span><b>${job.basePayout}</b></span>
               <span className="heat"><b>+{job.heatGain}</b> Heat</span>

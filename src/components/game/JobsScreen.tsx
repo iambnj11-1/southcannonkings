@@ -7,7 +7,14 @@ import { useToast } from "@/components/shared/useToast";
 
 type Tab = "street" | "chop";
 
-export function JobsScreen({ initialTab = "street" }: { initialTab?: Tab }) {
+export function JobsScreen({
+  initialTab = "street",
+  jobOdds,
+}: {
+  initialTab?: Tab;
+  /** Success chance per street job, from the server. */
+  jobOdds: Record<string, number>;
+}) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const { toast, show } = useToast();
 
@@ -21,7 +28,7 @@ export function JobsScreen({ initialTab = "street" }: { initialTab?: Tab }) {
         <button type="button" role="tab" aria-selected={tab === "street"} onClick={() => setTab("street")}>Street</button>
         <button type="button" role="tab" aria-selected={tab === "chop"} onClick={() => setTab("chop")}>Chop Shop</button>
       </div>
-      {tab === "street" ? <StreetJobsList onMessage={show} /> : <ChopShopView onMessage={show} />}
+      {tab === "street" ? <StreetJobsList onMessage={show} odds={jobOdds} /> : <ChopShopView onMessage={show} />}
       {toast}
     </div>
   );

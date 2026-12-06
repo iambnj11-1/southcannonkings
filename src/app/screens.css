@@ -93,6 +93,31 @@
 }
 .slot strong { font-family: Georgia, serif; font-size: 15px; }
 .slot small { color: var(--muted); font-size: 11px; }
+button.slot { min-height: 72px; color: var(--paper); cursor: pointer; font: inherit; }
+button.slot.filled { border-style: solid; }
+button.slot[aria-selected="true"] { border: 1px solid var(--amber); background: #171512; box-shadow: inset 0 -2px 0 var(--amber); }
+button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ---------- Character ---------- */
+.screen-note { margin: 0; color: var(--muted); font-size: 12px; }
+.chips.standing { padding: 2px 2px; }
+.attr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.attr { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); }
+.attr > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.attr-text { display: grid; }
+.attr small { color: var(--muted); font-size: 11px; }
+.attr strong { font-family: Georgia, serif; font-size: 22px; line-height: 1.1; color: var(--paper); }
+.attr-plus {
+  flex: none; width: 36px; height: 36px; padding: 0;
+  border: 1px solid var(--amber); background: var(--amber); color: #120d08; font-size: 20px; font-weight: 800; cursor: pointer;
+}
+.attr-plus:disabled { opacity: .55; }
+.ledger ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ledger li {
+  display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+  padding: 8px 10px; border: 1px solid var(--line); background: var(--panel); font-size: 13px;
+}
+.ledger li small { color: var(--gold); white-space: nowrap; }
 
 /* ---------- Toast ---------- */
 .toast {
@@ -101,6 +126,11 @@
   border: 1px solid var(--amber); font-size: 13px; line-height: 1.4; box-shadow: 0 8px 28px rgba(0,0,0,.55);
 }
 @media (min-width: 761px) { .toast { bottom: 24px; } }
+
+/* Phones: the regen countdown matters more than the Safe House line in the tight HUD */
+@media (max-width: 760px) {
+  .hud-resource .recovery-timer:not(.regen) { display: none; }
+}
 
 /* ---------- Short phones ---------- */
 @media (max-height: 700px) {
