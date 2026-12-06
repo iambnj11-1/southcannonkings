@@ -12,6 +12,8 @@ import { TurfScreen } from "@/components/game/TurfScreen";
 
 export default async function TurfPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const { tab } = await searchParams;
+  // The key makes the screen start over when only ?tab= changes, so a link to another tab really switches.
+  const initialTab = pickTab(Array.isArray(tab) ? tab[0] : tab, TURF_TABS, "income");
   const character = await getCharacter();
   if (!character) redirect("/create");
   const id = String(character.id);
@@ -38,7 +40,8 @@ export default async function TurfPage({ searchParams }: { searchParams: Promise
   return (
     <GameShell character={character}>
       <TurfScreen
-        initialTab={pickTab(Array.isArray(tab) ? tab[0] : tab, TURF_TABS, "income")}
+        key={initialTab}
+        initialTab={initialTab}
         owned={owned}
         level={Number(character.level)}
         cash={cash}

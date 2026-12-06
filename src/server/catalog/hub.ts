@@ -52,6 +52,26 @@ export type TurfTab = (typeof TURF_TABS)[number];
 export const INVENTORY_TABS = ["gear", "whip", "items"] as const;
 export type InventoryTab = (typeof INVENTORY_TABS)[number];
 
+export type HubTabKey = "crib" | "squad" | "garage" | "corner";
+
+/** The room tabs, in order. The hub and every room screen show this same list. */
+export const HUB_TABS: readonly { key: HubTabKey; label: string; href: string }[] = [
+  { key: "crib", label: "Crib", href: HUB_LINKS.crib },
+  { key: "squad", label: "Squad", href: HUB_LINKS.squad },
+  { key: "garage", label: "Garage", href: HUB_LINKS.garage },
+  { key: "corner", label: "Corner", href: HUB_LINKS.corner },
+];
+
+/** Which room a Turf tab shows. Income is the Turf screen itself, not a room. */
+export function roomForTurfTab(tab: TurfTab): HubTabKey | null {
+  return tab === "crib" ? "crib" : tab === "crew" ? "squad" : null;
+}
+
+/** Which room an Inventory tab shows. Gear and Items are not rooms. */
+export function roomForInventoryTab(tab: InventoryTab): HubTabKey | null {
+  return tab === "whip" ? "garage" : null;
+}
+
 /** Turns a `?tab=` value into a tab, falling back when it is missing or unknown. */
 export function pickTab<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
   return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;

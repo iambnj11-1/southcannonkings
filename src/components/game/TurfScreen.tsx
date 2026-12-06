@@ -10,7 +10,8 @@ import { RaidReportCard } from "@/components/game/RaidReportCard";
 import { useToast } from "@/components/shared/useToast";
 import type { CribState, CrewMember } from "@/server/engine/crib-math";
 import type { RaidReport } from "@/server/engine/raid-report";
-import type { TurfTab } from "@/server/catalog/hub";
+import { RoomTabs } from "@/components/game/RoomTabs";
+import { roomForTurfTab, type TurfTab } from "@/server/catalog/hub";
 
 export function TurfScreen({
   initialTab = "income",
@@ -72,20 +73,14 @@ export function TurfScreen({
 
   return (
     <div className="screen">
+      <RoomTabs active={roomForTurfTab(tab)} local={{ crib: () => setTab("crib"), squad: () => setTab("crew") }} />
+
       <div className="screen-title">
-        <h1>Turf</h1>
+        <h1>{tab === "income" ? "Turf" : tab === "crib" ? "Crib" : "Squad"}</h1>
         <p className="eyebrow">{tab === "income" ? `$${perHour.toLocaleString()} / hr` : tab === "crib" ? "Your home" : "Your people"}</p>
       </div>
 
       <RaidReportCard reports={reports} />
-
-      <div className="seg" role="tablist" aria-label="Turf">
-        {([["income", "Income"], ["crib", "Crib"], ["crew", "Crew"]] as const).map(([key, label]) => (
-          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
-            {label}
-          </button>
-        ))}
-      </div>
 
       {tab === "crib" && <CribPanel crib={crib} cash={cash} bank={bank} level={level} show={show} />}
       {tab === "crew" && <CrewPanel crew={crew} risk={risk} level={level} cash={cash} show={show} />}

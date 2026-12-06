@@ -7,9 +7,12 @@ import {
   HUB_LINKS,
   HUB_LOCKED,
   HUB_ROOMS,
+  HUB_TABS,
   INVENTORY_TABS,
   TURF_TABS,
   pickTab,
+  roomForInventoryTab,
+  roomForTurfTab,
   type HubRect,
 } from "@/server/catalog/hub";
 import { SAFE_HOUSE_REST_COOLDOWN_MS } from "@/server/catalog/recovery";
@@ -209,6 +212,39 @@ describe("hub layout", () => {
     expect(HUB_LINKS.corner).toBe("/cannon-corner");
     expect(HUB_LINKS.safeHouse).toBe("/safe-house");
     expect(HUB_LINKS.chopShop).toBe("/chop-shop");
+  });
+});
+
+describe("room tabs", () => {
+  it("lists Crib, Squad, Garage and Corner once each, in that order", () => {
+    expect(HUB_TABS.map((tab) => tab.key)).toEqual(["crib", "squad", "garage", "corner"]);
+    expect(HUB_TABS.map((tab) => tab.label)).toEqual(["Crib", "Squad", "Garage", "Corner"]);
+    expect(new Set(HUB_TABS.map((tab) => tab.href)).size).toBe(HUB_TABS.length);
+  });
+
+  it("points every tab at a real screen and tab", () => {
+    const tab = (href: string) => new URL(href, "http://x").searchParams.get("tab");
+    for (const entry of HUB_TABS) {
+      const url = new URL(entry.href, "http://x");
+      if (url.pathname === "/turf") expect(TURF_TABS).toContain(tab(entry.href));
+      else if (url.pathname === "/inventory") expect(INVENTORY_TABS).toContain(tab(entry.href));
+      else expect(entry.href).toBe("/cannon-corner");
+    }
+  });
+
+  it("lands each room tab on the view that shows that room", () => {
+    expect(roomForTurfTab(pickTab(new URL(HUB_LINKS.crib, "http://x").searchParams.get("tab"), TURF_TABS, "income"))).toBe("crib");
+    expect(roomForTurfTab(pickTab(new URL(HUB_LINKS.squad, "http://x").searchParams.get("tab"), TURF_TABS, "income"))).toBe("squad");
+    expect(roomForInventoryTab(pickTab(new URL(HUB_LINKS.garage, "http://x").searchParams.get("tab"), INVENTORY_TABS, "gear"))).toBe("garage");
+  });
+
+  it("marks only room views as a room, not Income, Gear or Items", () => {
+    expect(roomForTurfTab("crib")).toBe("crib");
+    expect(roomForTurfTab("crew")).toBe("squad");
+    expect(roomForTurfTab("income")).toBeNull();
+    expect(roomForInventoryTab("whip")).toBe("garage");
+    expect(roomForInventoryTab("gear")).toBeNull();
+    expect(roomForInventoryTab("items")).toBeNull();
   });
 });
 

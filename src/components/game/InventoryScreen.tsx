@@ -6,7 +6,8 @@ import { WhipPanel } from "@/components/game/WhipPanel";
 import { useToast } from "@/components/shared/useToast";
 import type { Car } from "@/server/engine/car-math";
 import type { GearTiers } from "@/server/engine/gear-math";
-import type { InventoryTab } from "@/server/catalog/hub";
+import { RoomTabs } from "@/components/game/RoomTabs";
+import { roomForInventoryTab, type InventoryTab } from "@/server/catalog/hub";
 
 type Tab = "gear" | "whip" | "items";
 
@@ -38,8 +39,10 @@ export function InventoryScreen({
 
   return (
     <div className="screen">
+      <RoomTabs active={roomForInventoryTab(tab)} local={{ garage: () => setTab("whip") }} />
+
       <div className="screen-title">
-        <h1>Inventory</h1>
+        <h1>{tab === "whip" ? "Garage" : "Inventory"}</h1>
         <p className="eyebrow">{summary}</p>
       </div>
 

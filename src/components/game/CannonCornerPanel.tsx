@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CANNON_CORNER_ITEMS } from "@/server/catalog/recovery";
 import { RECOVERY_PASS_COST } from "@/server/catalog/economy";
+import { RoomTabs } from "@/components/game/RoomTabs";
 import { useToast } from "@/components/shared/useToast";
 
 export function CannonCornerPanel() {
@@ -26,6 +27,8 @@ export function CannonCornerPanel() {
 
   return (
     <div className="screen">
+      <RoomTabs active="corner" />
+
       <div className="screen-title">
         <h1>Cannon Corner</h1>
         <p className="eyebrow">Food &amp; supplies</p>

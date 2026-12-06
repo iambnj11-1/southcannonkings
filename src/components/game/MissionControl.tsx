@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import hubPlate from "@/assets/hub/hub-plate.webp";
-import { HUB_IMAGE, HUB_LINKS, HUB_LOCKED, HUB_ROOMS, type HubRect, type HubRoomKey } from "@/server/catalog/hub";
+import { HUB_IMAGE, HUB_LINKS, HUB_LOCKED, HUB_ROOMS, HUB_TABS, type HubRect, type HubRoomKey } from "@/server/catalog/hub";
 import {
   chopBay,
   formatCountdown,
@@ -145,10 +145,12 @@ export function MissionControl({ day, perHour, status, raid, reports, chop, last
         </Link>
 
         <nav className="hub-tabs" aria-label="Headquarters rooms">
-          <Link href={HUB_LINKS.crib}>Crib</Link>
-          <Link href={HUB_LINKS.squad}>Squad <small>{status.squad.line.split(" ")[0]}</small></Link>
-          <Link href={HUB_LINKS.garage}>Garage</Link>
-          <Link href={HUB_LINKS.corner}>Corner</Link>
+          {HUB_TABS.map((tab) => (
+            <Link key={tab.key} href={tab.href}>
+              {tab.label}
+              {tab.key === "squad" && <small>{status.squad.line.split(" ")[0]}</small>}
+            </Link>
+          ))}
         </nav>
 
         <div className="hub-corner">

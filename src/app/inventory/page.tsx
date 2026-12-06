@@ -13,6 +13,8 @@ import { InventoryScreen } from "@/components/game/InventoryScreen";
 
 export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const { tab } = await searchParams;
+  // The key makes the screen start over when only ?tab= changes, so a link to another tab really switches.
+  const initialTab = pickTab(Array.isArray(tab) ? tab[0] : tab, INVENTORY_TABS, "gear");
   const character = await getCharacter();
   if (!character) redirect("/create");
   const id = String(character.id);
@@ -20,7 +22,8 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   return (
     <GameShell character={character}>
       <InventoryScreen
-        initialTab={pickTab(Array.isArray(tab) ? tab[0] : tab, INVENTORY_TABS, "gear")}
+        key={initialTab}
+        initialTab={initialTab}
         tiers={tiers}
         cars={cars}
         items={items}
