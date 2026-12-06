@@ -3,21 +3,16 @@
   "name": "southcannonkings",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "southcannonkings-db",
-      "database_id": "replace-with-d1-database-id",
+      "database_id": "16f2e171-1571-4ca9-ae36-5d754fc6d0c2",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "GAME_ASSETS",
-      "bucket_name": "southcannonkings-assets"
-    }
-  ]
-,
   "main": "vinext/server/fetch-handler"
 ,
   "assets": {
