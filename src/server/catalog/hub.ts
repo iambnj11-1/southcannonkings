@@ -42,6 +42,9 @@ export const HUB_LINKS = {
   squad: "/turf?tab=crew",
   garage: "/inventory?tab=whip",
   raids: "/turf?tab=crew",
+  corner: "/cannon-corner",
+  safeHouse: "/safe-house",
+  chopShop: "/chop-shop",
 } as const;
 
 export const TURF_TABS = ["income", "crib", "crew"] as const;

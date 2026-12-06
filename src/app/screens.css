@@ -188,19 +188,28 @@ button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px
 }
 
 /* ---------- Mission Control (Home) ---------- */
-.home-hub {
-  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start;
-  width: 100%; max-width: 1500px; margin: 0 auto; padding: 12px 14px;
-}
-.home-hub .screen { padding: 0; max-width: none; margin: 0; }
+/* Home fills the whole space between the header, the nav and the screen edges. */
+.home-hub { width: 100%; height: 100%; min-height: 440px; padding: 0; }
+.hub { height: 100%; min-width: 0; }
 
-.hub { min-width: 0; }
-/* The stage is as wide as the space allows, but never taller than the screen, so Home never scrolls on a desktop. */
-.hub-stage {
-  position: relative; overflow: hidden; container-type: inline-size; background: #000;
-  width: min(100%, calc((100dvh - 130px) * 1376 / 768)); margin: 0 auto; border: 1px solid var(--line);
+/*
+ * The stage fills the space. The scene is the picture plus everything pinned to it (rooms, chips, tabs,
+ * strip), sized to fit the stage whole: as large as it can be without cutting anything off. Whatever the
+ * picture leaves empty is filled by the ambient layer, a dark blurred copy of the same art.
+ */
+.hub-stage { position: relative; overflow: hidden; container-type: size; background: #000; width: 100%; height: 100%; }
+.hub-ambient {
+  position: absolute; inset: -40px; background-size: cover; background-position: center;
+  filter: blur(30px) brightness(.5) saturate(.85);
 }
-.hub-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hub-scene {
+  --w: min(100cqw, 100cqh * var(--ratio));
+  --h: calc(var(--w) / var(--ratio));
+  position: absolute; container-type: inline-size; width: var(--w); height: var(--h);
+  left: calc((100cqw - var(--w)) / 2); top: calc((100cqh - var(--h)) / 2);
+  box-shadow: 0 0 60px 24px rgba(0, 0, 0, .55);
+}
+.hub-art { display: block; width: 100%; height: 100%; }
 
 .hub-locked {
   position: absolute; display: grid; place-items: center; background: rgba(0, 0, 0, .42);
@@ -223,17 +232,25 @@ button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px
 .hub-room-line { font-size: clamp(11px, 1.4cqw, 15px); color: #d8d2c4; }
 
 .hub-tabs {
-  position: absolute; top: 1.4cqw; left: 50%; transform: translateX(-50%); display: flex; gap: .5cqw; align-items: stretch;
+  position: absolute; top: 1.2cqw; left: 1.4cqw; display: flex; gap: .5cqw; align-items: stretch;
   font-size: clamp(11px, 1.4cqw, 16px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
 }
-.hub-tabs a, .hub-heat {
+.hub-tabs a {
   display: inline-flex; align-items: center; gap: .6em; padding: .55em 1.1em;
   background: rgba(10, 10, 12, .78); border: 1px solid #3a3326; color: #cfc8b8;
 }
 .hub-tabs a small { color: var(--amber); font-size: .9em; letter-spacing: 0; }
 .hub-tabs a:hover, .hub-tabs a:focus-visible { color: var(--paper); border-color: var(--amber); outline: none; }
-.hub-heat { color: var(--muted); }
-.hub-heat b { color: #cf7068; }
+
+/* A small status chip in a room's top-right corner. */
+.hub-chip {
+  position: absolute; display: grid; gap: .1em; padding: .45em .8em; transform: translate(calc(-100% - .8cqw), .8cqw);
+  background: rgba(10, 10, 12, .82); border: 1px solid #3a3326; color: #cfc8b8; font-size: clamp(10px, 1.2cqw, 14px); text-align: right;
+}
+.hub-chip b { font-size: .75em; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.hub-chip.ready { border-color: var(--amber); }
+.hub-chip.ready b { color: var(--amber); }
+.hub-chip:hover, .hub-chip:focus-visible { color: var(--paper); border-color: var(--amber); outline: none; }
 
 .hub-corner {
   position: absolute; top: 1.4cqw; right: 1.6cqw; display: grid; gap: .2em; text-align: right;
@@ -241,8 +258,21 @@ button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px
 }
 .hub-corner b { color: var(--gold); }
 
+/* The bottom strip holds the one "what next" hint on the left and the raid timer on the right. */
+.hub-bottom {
+  position: absolute; right: 1.4cqw; bottom: 1.2cqw; display: flex; justify-content: flex-end; align-items: flex-end; gap: 1.2cqw;
+}
+.hub-next {
+  display: grid; gap: .15em; max-width: 46cqw; padding: .7em 1.1em;
+  background: rgba(10, 10, 12, .82); border: 1px solid #3a3326; color: #cfc8b8; font-size: clamp(11px, 1.4cqw, 16px);
+}
+.hub-next b { font-size: .8em; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.hub-next span { font-family: Georgia, serif; color: var(--paper); }
+.hub-next em { font-style: normal; font-size: .85em; color: var(--amber); }
+.hub-next:hover, .hub-next:focus-visible { border-color: var(--amber); outline: none; }
+
 .hub-alert {
-  position: absolute; right: 1.4cqw; bottom: 1.4cqw; display: grid; gap: .15em; min-width: 14cqw; padding: .7em 1.1em;
+  display: grid; gap: .15em; min-width: 14cqw; padding: .7em 1.1em;
   background: rgba(10, 10, 12, .82); border: 1px solid #3a3326; color: #cfc8b8; font-size: clamp(11px, 1.4cqw, 16px);
 }
 .hub-alert b { font-size: .8em; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
@@ -253,8 +283,10 @@ button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px
   @keyframes hub-pulse { 50% { box-shadow: 0 0 0 3px rgba(207, 112, 104, .28); } }
 }
 
-/* Narrower screens: the side cards drop below the picture. (The phone layout is a later pass.) */
-@media (max-width: 1100px) {
-  .home-hub { grid-template-columns: 1fr; }
-  .hub-stage { width: 100%; }
+/* Phones: show the whole picture at its own shape instead of cropping it. (The proper phone layout is a later pass.) */
+@media (max-width: 760px) {
+  .home-hub { height: auto; min-height: 0; }
+  .hub { height: auto; }
+  .hub-stage { height: auto; container-type: inline-size; aspect-ratio: var(--ratio); }
+  .hub-scene { width: 100%; height: 100%; left: 0; top: 0; }
 }

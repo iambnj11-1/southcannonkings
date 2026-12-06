@@ -12,7 +12,8 @@ import {
   pickTab,
   type HubRect,
 } from "@/server/catalog/hub";
-import { hubDay, incomePerHour, raidClock, roomStatus, formatCountdown } from "@/server/engine/hub-math";
+import { SAFE_HOUSE_REST_COOLDOWN_MS } from "@/server/catalog/recovery";
+import { chopBay, formatCountdown, hubDay, incomePerHour, nextObjective, raidClock, restStatus, roomStatus, withBayDone } from "@/server/engine/hub-math";
 import { hourlyIncome } from "@/server/engine/turf-math";
 import type { CrewMember } from "@/server/engine/crib-math";
 
@@ -100,6 +101,66 @@ describe("roomStatus", () => {
   });
 });
 
+describe("nextObjective", () => {
+  it("tells you to wait while a teardown is running, whatever else is true", () => {
+    for (const cash of [0, 700, 5000]) {
+      expect(nextObjective({ cash, securityLevel: 1, busy: true })).toMatchObject({ title: "Wait for the teardown", href: "/chop-shop" });
+    }
+  });
+
+  it("walks the early Chop Shop path: earn, upgrade Security, earn, upgrade Tools", () => {
+    expect(nextObjective({ cash: 100, securityLevel: 1, busy: false })).toMatchObject({ title: "Earn toward Security 2", action: "Take a job", href: "/jobs" });
+    expect(nextObjective({ cash: 650, securityLevel: 1, busy: false })).toMatchObject({ title: "Upgrade your Chop Shop", href: "/chop-shop" });
+    expect(nextObjective({ cash: 100, securityLevel: 2, busy: false })).toMatchObject({ title: "Earn toward Tools 2", href: "/jobs" });
+    expect(nextObjective({ cash: 900, securityLevel: 2, busy: false })).toMatchObject({ title: "Improve Chop Shop Tools", href: "/chop-shop" });
+  });
+
+  it("says how much more you need, in whole dollars", () => {
+    expect(nextObjective({ cash: 400, securityLevel: 1, busy: false }).detail).toContain("$250 more");
+    expect(nextObjective({ cash: 880, securityLevel: 2, busy: false }).detail).toContain("$20 more");
+  });
+});
+
+describe("restStatus", () => {
+  it("is ready when you have never rested or the cooldown is over", () => {
+    expect(restStatus(null, NOW)).toEqual({ ready: true, remaining: 0 });
+    expect(restStatus(NOW - SAFE_HOUSE_REST_COOLDOWN_MS, NOW)).toEqual({ ready: true, remaining: 0 });
+    expect(restStatus(NOW - SAFE_HOUSE_REST_COOLDOWN_MS - 1, NOW).ready).toBe(true);
+  });
+
+  it("counts down the rest of the cooldown", () => {
+    expect(restStatus(NOW - 1000, NOW)).toEqual({ ready: false, remaining: SAFE_HOUSE_REST_COOLDOWN_MS - 1000 });
+    expect(restStatus(NOW, NOW)).toEqual({ ready: false, remaining: SAFE_HOUSE_REST_COOLDOWN_MS });
+  });
+});
+
+describe("chopBay", () => {
+  it("is open with no teardown", () => {
+    expect(chopBay(null, NOW)).toEqual({ kind: "open" });
+  });
+
+  it("is running until the finish time, then done until you claim it", () => {
+    expect(chopBay({ vehicle: "Old-School Sedan", completesAt: NOW + 5000 }, NOW)).toEqual({ kind: "running", vehicle: "Old-School Sedan", remaining: 5000 });
+    expect(chopBay({ vehicle: "Old-School Sedan", completesAt: NOW }, NOW)).toEqual({ kind: "done", vehicle: "Old-School Sedan" });
+    expect(chopBay({ vehicle: "Old-School Sedan", completesAt: NOW - 60_000 }, NOW)).toEqual({ kind: "done", vehicle: "Old-School Sedan" });
+  });
+});
+
+describe("withBayDone", () => {
+  const wait = nextObjective({ cash: 100, securityLevel: 1, busy: true });
+
+  it("swaps in a claim hint only when the teardown is finished", () => {
+    expect(withBayDone(wait, { kind: "done", vehicle: "Old-School Sedan" })).toEqual({
+      title: "Claim your teardown",
+      detail: "Old-School Sedan is done. Collect the payout.",
+      action: "Claim",
+      href: "/chop-shop",
+    });
+    expect(withBayDone(wait, { kind: "running", vehicle: "Old-School Sedan", remaining: 5000 })).toBe(wait);
+    expect(withBayDone(wait, { kind: "open" })).toBe(wait);
+  });
+});
+
 describe("formatCountdown", () => {
   it("formats minutes and hours and never goes negative", () => {
     expect(formatCountdown(0)).toBe("0:00");
@@ -145,6 +206,9 @@ describe("hub layout", () => {
     expect(INVENTORY_TABS).toContain(tab(HUB_LINKS.garage));
     expect(HUB_LINKS.crib.startsWith("/turf")).toBe(true);
     expect(HUB_LINKS.garage.startsWith("/inventory")).toBe(true);
+    expect(HUB_LINKS.corner).toBe("/cannon-corner");
+    expect(HUB_LINKS.safeHouse).toBe("/safe-house");
+    expect(HUB_LINKS.chopShop).toBe("/chop-shop");
   });
 });
 

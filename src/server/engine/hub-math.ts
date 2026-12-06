@@ -1,6 +1,7 @@
 import { findProperty } from "@/server/catalog/properties";
 import { findCribLevel } from "@/server/catalog/crib";
 import { RAID_MIN_LEVEL, RAID_WINDOW_MS } from "@/server/catalog/raids";
+import { SAFE_HOUSE_REST_COOLDOWN_MS } from "@/server/catalog/recovery";
 import { crewSlots, isHealthy, type CrewMember } from "@/server/engine/crib-math";
 import { hourlyIncome, type OwnedProperty } from "@/server/engine/turf-math";
 
@@ -68,6 +69,58 @@ export function roomStatus(input: {
     garage: { title: "Garage", line: input.ride ? `Riding: ${input.ride}` : "No ride" },
     squad: { title: "Squad", line: squadLine },
   };
+}
+
+export interface Objective {
+  title: string;
+  detail: string;
+  action: string;
+  href: string;
+}
+
+/**
+ * The single "what to do next" hint. It follows the early Chop Shop upgrade path, so a new player
+ * always has one clear next step.
+ */
+export function nextObjective(input: { cash: number; securityLevel: number; busy: boolean }): Objective {
+  const { cash, securityLevel, busy } = input;
+  if (busy) {
+    return { title: "Wait for the teardown", detail: "Return when the bay timer hits zero.", action: "Chop Shop", href: "/chop-shop" };
+  }
+  if (securityLevel < 2 && cash < 650) {
+    return { title: "Earn toward Security 2", detail: `$${650 - cash} more unlocks lower Chop Shop risk.`, action: "Take a job", href: "/jobs" };
+  }
+  if (securityLevel < 2) {
+    return { title: "Upgrade your Chop Shop", detail: "Security 2 cuts risk and bust Heat.", action: "Upgrade", href: "/chop-shop" };
+  }
+  if (cash < 900) {
+    return { title: "Earn toward Tools 2", detail: `$${900 - cash} more unlocks better Chop payouts.`, action: "Take a job", href: "/jobs" };
+  }
+  return { title: "Improve Chop Shop Tools", detail: "Tools 2 adds payout and rare-part chances.", action: "Upgrade", href: "/chop-shop" };
+}
+
+/** A finished teardown is waiting to be claimed, so that beats any other hint. */
+export function withBayDone(objective: Objective, bay: ChopBay): Objective {
+  if (bay.kind !== "done") return objective;
+  return { title: "Claim your teardown", detail: `${bay.vehicle} is done. Collect the payout.`, action: "Claim", href: "/chop-shop" };
+}
+
+/** Whether the Safe House rest is ready, and how long (in milliseconds) until it is. */
+export function restStatus(lastRestedAt: number | null, now: number) {
+  const remaining = lastRestedAt ? Math.max(0, lastRestedAt + SAFE_HOUSE_REST_COOLDOWN_MS - now) : 0;
+  return { ready: remaining === 0, remaining };
+}
+
+export type ChopBay =
+  | { kind: "open" }
+  | { kind: "running"; vehicle: string; remaining: number }
+  | { kind: "done"; vehicle: string };
+
+/** The chop bay's state for the garage chip. A finished teardown stays "done" until you claim it. */
+export function chopBay(active: { vehicle: string; completesAt: number } | null, now: number): ChopBay {
+  if (!active) return { kind: "open" };
+  const remaining = active.completesAt - now;
+  return remaining > 0 ? { kind: "running", vehicle: active.vehicle, remaining } : { kind: "done", vehicle: active.vehicle };
 }
 
 /** `h:mm:ss` for long waits, `m:ss` for short ones. Never negative. */
