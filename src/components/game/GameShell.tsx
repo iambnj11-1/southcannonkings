@@ -26,10 +26,10 @@ export function GameShell({
   const level = Number(character?.level ?? 1);
   const xp = Number(character?.xp ?? 0);
   const heat = Number(character?.heat ?? 0);
-  const heatBand = heat >= 85 ? "Locked Target" : heat >= 70 ? "Critical" : heat >= 50 ? "Hot" : heat >= 30 ? "Watched" : "Clear";
+  const heatBand = heat >= 85 ? "Locked Target" : heat >= 70 ? "Critical" : heat >= 50 ? "Hot" : heat >= 30 ? "Watched" : "";
   const jailUntil = character?.status_until ? Number(character.status_until) : 0;
   const reputation = Number(character?.reputation ?? 0);
-  const reputationBand = reputation >= 250 ? "Known" : reputation >= 100 ? "Connected" : reputation >= 25 ? "Recognized" : "Unproven";
+  const reputationBand = reputation >= 250 ? "Known" : reputation >= 100 ? "Connected" : reputation >= 25 ? "Recognized" : "";
   const isActive = (item: (typeof navigation)[number]) =>
     pathname === item.href || item.also.includes(pathname);
 
@@ -91,11 +91,11 @@ export function GameShell({
             <RecoveryTimer lastRestedAt={character?.last_rested_at ? Number(character.last_rested_at) : null} />
           </div>
           <div className="hud-resource heat">
-            <span>Heat · {heatBand}</span>
+            <span>{heatBand ? `Heat · ${heatBand}` : "Heat"}</span>
             <strong>{heat}%</strong>
           </div>
           <div className="hud-resource">
-            <span>Rep · {reputationBand}</span>
+            <span>{reputationBand ? `Rep · ${reputationBand}` : "Rep"}</span>
             <strong>{reputation}</strong>
           </div>
           <div className="hud-resource level">

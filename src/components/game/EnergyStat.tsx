@@ -23,10 +23,8 @@ export function EnergyStat({ energy, maxEnergy, syncedAt }: { energy: number; ma
   return (
     <>
       <strong>{state.energy} / {maxEnergy}</strong>
-      {now !== null && (
-        <small className="recovery-timer regen">
-          {state.nextTickAt === null ? "Full" : `+1 in ${format(state.nextTickAt - now)}`}
-        </small>
+      {now !== null && state.nextTickAt !== null && (
+        <small className="recovery-timer regen">{`+1 in ${format(state.nextTickAt - now)}`}</small>
       )}
     </>
   );
