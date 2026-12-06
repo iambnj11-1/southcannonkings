@@ -1,0 +1,54 @@
+{
+  "name": "southcannonkings",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vinext start",
+    "deploy": "npx @vinext/cloudflare deploy",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply southcannonkings-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply southcannonkings-db --remote",
+    "typecheck": "tsc --noEmit",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "wrangler dev --config dist/server/wrangler.json",
+    "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iambnj11-1/southcannonkings.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/iambnj11-1/southcannonkings/issues"
+  },
+  "homepage": "https://github.com/iambnj11-1/southcannonkings#readme",
+  "dependencies": {
+    "@vinext/cloudflare": "^1.5.0",
+    "drizzle-orm": "^0.45.4",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "vinext": "^1.4.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "wrangler": "^4.171.0"
+  }
+}

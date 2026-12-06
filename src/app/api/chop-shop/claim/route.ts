@@ -1,0 +1,12 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCharacter } from "@/server/db/characters";
+import { claimChop } from "@/server/engine/chop-shop";
+
+export async function POST(request: NextRequest) {
+  const body = await request.json();
+  const character = await getCharacter();
+  if (!character) return NextResponse.json({ ok: false, reason: "Create a character first." }, { status: 404 });
+
+  const result = await claimChop(String(character.id), String(body.jobId ?? ""));
+  return NextResponse.json(result, { status: result.ok ? 200 : 409 });
+}

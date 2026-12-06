@@ -1,0 +1,80 @@
+import { env } from "cloudflare:workers";
+
+interface CharacterDatabase {
+  prepare(query: string): {
+    bind(...values: unknown[]): {
+      first<T = Record<string, unknown>>(column?: string): Promise<T | null>;
+      run(): Promise<{ success: boolean; meta: { changes: number } }>;
+    };
+  };
+  batch<T = unknown>(statements: unknown[]): Promise<T[]>;
+}
+
+export const LOCAL_USER_ID = "local-player";
+
+export async function getCharacter() {
+  const database = (env as unknown as { DB: CharacterDatabase }).DB;
+  return database
+    .prepare("SELECT * FROM characters WHERE user_id = ?")
+    .bind(LOCAL_USER_ID)
+    .first<Record<string, unknown>>();
+}
+
+export async function createCharacter(input: {
+  name: string;
+  nickname?: string;
+  archetype: "mechanic" | "strategist" | "runner";
+  avatarConfig: {
+    skinTone: string;
+    hairstyle: string;
+    facialHair: string;
+    outfit: string;
+  };
+  attributes: Record<"strength" | "dexterity" | "endurance" | "intelligence" | "charisma" | "streetSmarts", number>;
+}) {
+  const database = (env as unknown as { DB: CharacterDatabase }).DB;
+  const existing = await getCharacter();
+  if (existing) return { ok: false as const, reason: "A character already exists.", character: existing };
+
+  const now = Date.now();
+  const id = crypto.randomUUID();
+  const statement = database
+    .prepare(
+      `INSERT INTO characters (
+        id, user_id, name, nickname, origin_archetype, avatar_config,
+        level, xp, unspent_skill_points, reputation, cash, bank_cash,
+        health, max_health, energy, max_energy, heat,
+        strength, dexterity, endurance, intelligence, charisma, street_smarts,
+        status, last_rested_at, last_synced_at, created_at
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?, 1, 0, 0, 0, 500, 0, 100, 100, 100, 100, 0,
+        ?, ?, ?, ?, ?, ?, 'active', NULL, ?, ?
+      )`,
+    )
+    .bind(
+      id,
+      LOCAL_USER_ID,
+      input.name,
+      input.nickname ?? null,
+      input.archetype,
+      JSON.stringify(input.avatarConfig),
+      input.attributes.strength,
+      input.attributes.dexterity,
+      input.attributes.endurance,
+      input.attributes.intelligence,
+      input.attributes.charisma,
+      input.attributes.streetSmarts,
+      now,
+      now,
+    );
+
+  const chopShop = database
+    .prepare("INSERT INTO chop_shops (character_id) VALUES (?)")
+    .bind(id);
+
+  const result = await database.batch([statement, chopShop]);
+  const character = await getCharacter();
+  return character
+    ? { ok: true as const, character }
+    : { ok: false as const, reason: "Character creation could not be committed.", character: null };
+}

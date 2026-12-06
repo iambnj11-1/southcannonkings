@@ -1,0 +1,1104 @@
+# South Cannon Kings Playtest & Balance Report
+
+**Phase:** Milestone 2 playtest and balancing
+
+**Scope:** Job payouts, XP, Heat, arrest risk, recovery, Chop Shop, progression, time-to-failure, and time-to-first-upgrade
+
+**Implementation status:** This is a recommendation-only report. No balance values or gameplay code should change until the report is approved.
+
+## A. Objective
+
+Determine whether Milestone 2 creates a clear, fair, and engaging first playable loop.
+
+Target pace:
+
+- A short session should produce visible progress in 15 minutes.
+- An active first hour should create meaningful reinvestment or a level-up decision.
+- A first day should feel rewarding without turning Heat, recovery, or cash into a free-grind system.
+- Failures should create tension and delay progression, not prevent the player from continuing.
+
+## B. Findings
+
+### Job Payouts
+
+**Current Values**
+
+| Job | Energy | Base Success Payout | Failure Payout | Heat on Success | Heat on Failure | XP on Success | XP on Failure |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Corner Courier | 8 | $55 | $19 | 2 | 4 | 18 | 9 |
+| Clean Parts Swap | 12 | $85 | $29 | 4 | 6 | 24 | 12 |
+| Block Lookout | 10 | $70 | $24 | 3 | 5 | 20 | 10 |
+
+Failure payouts are 35% of the base payout.
+
+**Expected Player Behavior**
+
+- Courier is the likely first choice because it has the lowest Energy cost and low Heat.
+- Players will prefer repeated Courier runs once their starting Dexterity raises success odds.
+- Clean Parts Swap becomes a later choice if its payout and XP justify the higher Energy cost.
+- Lookout is visually and mechanically positioned between the two but has no unique strategic advantage.
+
+**Potential Exploits**
+
+- The Courier can be repeated indefinitely while Energy permits, creating a low-risk cash and XP route.
+- There is no diminishing return, daily limit, location limit, or waiting cost.
+- Success and failure both award cash, although failures award less.
+- Heat is the only meaningful job risk; it is difficult to interpret because no arrest or status lock occurs in this milestone.
+
+**Progression Bottlenecks**
+
+- The Clean Parts Swap is 50% more expensive in Energy than Courier for only a 55% payout increase.
+- Lookout adds no incentive beyond a moderate payout and XP.
+- Attribute gain is only +1 after success, and only for the job's matching attribute.
+
+**Balance Concerns**
+
+- Job payouts are currently modest and may feel less rewarding than Chop Shop payouts.
+- Courier's expected value is still too attractive for extended grinding.
+- All jobs use a simple success chance and fixed Heat pattern, so early activity variety is low.
+
+**Recommended Adjustments**
+
+1. Add clear job-specific constraints or rewards, not just payout differences.
+2. Make Courier a fast, low-payout entry action rather than the default repeatable farm.
+3. Give Swap and Lookout distinct value:
+   - Swap: better rare-item or Heat tradeoff.
+   - Lookout: lower payout, lower Heat, and higher payout stability.
+4. Add a Heat-based diminishing reward or a short activity rotation after a set number of repeated runs.
+5. Increase displayed payout and success odds only after the player understands the action.
+
+### XP Gains
+
+**Current Values**
+
+Level 1 requires 100 XP.
+
+| Source | XP |
+|---|---:|
+| Courier success | 18 |
+| Courier failure | 9 |
+| Swap success | 24 |
+| Swap failure | 12 |
+| Lookout success | 20 |
+| Lookout failure | 10 |
+| Clean chop | 35 |
+| Hot chop | 18 |
+| Busted chop | 8 |
+
+Progression uses threshold `100 * current level`. Level 1 to 2 requires 100 XP. Level 2 to 3 requires 200 XP.
+
+**Expected Player Behavior**
+
+- The first level can arrive after roughly 6 successful Couriers.
+- A player can level by combining 2-3 jobs and one Chop Shop outcome.
+- The first few levels will feel fast because XP thresholds are still low.
+
+**Potential Exploits**
+
+- Repeated low-level jobs provide fast, low-risk XP.
+- Failed jobs still award half XP, reducing the cost of failure.
+- There is no level-downgrade or XP protection cost, so leveling is very low-risk.
+
+**Progression Bottlenecks**
+
+- Level 2 to 3 jumps from 100 XP to 200 XP even though level-1 actions only award 18-24 XP.
+- There is no visible or meaningful skill-point allocation screen, even though leveling grants one skill point.
+
+**Balance Concerns**
+
+- Level 1 becomes a quick tutorial milestone rather than a meaningful progression milestone.
+- Skill points accumulate but cannot yet be spent in the implemented UI.
+- XP gains provide progress without enough larger tradeoffs or reinforcement.
+
+**Recommended Adjustments**
+
+1. Keep Level 1 to 2 fast, but create a smoother curve from Level 2 onward.
+2. Add milestone feedback for attribute gains and skill points.
+3. Make the first skill-point allocation a visible and immediate first-level choice.
+4. Scale XP by activity consequence rather than by the same simple success/failure split.
+
+### Heat Generation
+
+**Current Values**
+
+Heat is generated by:
+
+- Courier: +2 success, +4 failure
+- Swap: +4 success, +6 failure
+- Lookout: +3 success, +5 failure
+- Chop boost: +2
+- Clean chop: 35% of vehicle Heat, minimum 1
+- Hot chop: full vehicle Heat
+- Busted chop: up to 2x vehicle Heat, capped at 25
+
+Street job success chance is:
+
+`55 + attribute value x 3 - current Heat`
+
+It is clamped between 35% and 90%.
+
+**Expected Player Behavior**
+
+- Players will run low-Heat jobs early and avoid Chop Shop until they understand risk.
+- Heat is likely to rise faster than it can be lowered because only rest and future systems are referenced.
+
+**Potential Exploits**
+
+- No jail or arrest process exists, so Heat can remain at high values without direct punishment.
+- Heat at 100 reduces street success chance to the 35% floor but still provides cash and partial XP.
+- Players can free-nap and Safe House-rest for Energy while paying no direct Heat cost.
+
+**Progression Bottlenecks**
+
+- Heat starts influencing all future street jobs but has no complete in-milestone counterplay.
+- The current UI does not explain that reaching high Heat affects future odds.
+
+**Balance Concerns**
+
+- Heat is too punitive in the success-chance formula if it rises quickly and no reduction mechanic is available.
+- It is too harmless if high Heat only reduces the chance to 35% and never triggers arrest.
+
+**Recommended Adjustments**
+
+1. Define a Heat band system: low, watch, hot, and critical.
+2. Give critical Heat a real consequence, such as status, payout loss, or restricted access.
+3. Rebalance Safe House recovery so rest may lower or stabilize Heat.
+4. Show Heat's exact effect on the next job before execution.
+
+### Arrest Risk
+
+**Current Values**
+
+- Street jobs have no arrest roll.
+- Chop Shop busts have no arrest status or Jail timer.
+- The schema includes `status` and `status_until`, but Milestone 2 does not currently use them for arrests.
+- Busted chops only grant +0 cash, Heat, and low XP.
+
+**Expected Player Behavior**
+
+- Players may treat every failure as "retry later" rather than a consequential setback.
+- A busted Chop Shop job can feel like lost time but not lost custody, cash, or progress.
+- Players are likely to continue at high Heat because no hard consequence stops them.
+
+**Potential Exploits**
+
+- Repeated failed or high-risk jobs do not carry a meaningful time-out penalty.
+- There is no player health cost, item loss, bank loss, or bail cost.
+
+**Progression Bottlenecks**
+
+- A central tension system is incomplete.
+- The player cannot learn the intended distinction between Heat and actual arrest.
+
+**Balance Concerns**
+
+- Heat and arrest are disconnected.
+- Busted actions need a visible downside that aligns with the neo-noir stakes.
+- Adding extreme consequences too early could punish a small MVP.
+
+**Recommended Adjustments**
+
+1. Add a simple arrest roll at low to moderate frequency for high-Heat actions.
+2. Use one clear consequence: short Jail status, banked cash protection, or reduced payout.
+3. Make bust feedback explain what happened and what unlocks after release.
+4. Do not introduce a severe permanent loss or random wipe in the vertical slice.
+
+### Recovery Costs
+
+**Current Values**
+
+| Source | Cost | Restored Energy | Cooldown |
+|---|---:|---:|---:|
+| Safe House rest | Free | Full: 100 | 30 minutes |
+| Free nap | Free | +15, capped at 100 | 5 minutes |
+| Cold water | $12 | +10 | None |
+| Breakfast plate | $30 | +25 | None |
+
+**Expected Player Behavior**
+
+- Players use Energy first, nap when interrupted, and rest before substantial play sessions.
+- $500 starting cash provides 41 cold-water purchases or 16 breakfast plates if stored Energy is low.
+- The cheapest recovery route can be fully bought, and recovery is never tied to a meaningful cash sink.
+
+**Potential Exploits**
+
+- Cold water repeatedly costs only $12 for 10 Energy and can be used without a cooldown.
+- The free nap is not diminishing and can be repeated after 5 minutes.
+- Safe House rest provides full restoration for no cost.
+
+**Progression Bottlenecks**
+
+- The free nap and rest prevent severe soft-locks but may remove an intended resource tension.
+- Paid recovery becomes irrelevant when the player has enough cash or used rest.
+
+**Balance Concerns**
+
+- Current recovery is generous.
+- A player who starts with $500 can stay active for a long time.
+- Multiple recovery sources need stronger context in the player economy, especially once jobs, Chop Shop, property income, and upgrades exist.
+
+**Recommended Adjustments**
+
+1. Keep nap and rest as guaranteed soft-lock protection.
+2. Raise paid recovery's role in tension by tying it to no-rest windows or health/Heat needs.
+3. Rebalance starting cash or recovery item costs after upgrade prices are known.
+4. Prevent repeated purchase UI from appearing successful when Energy is already full.
+
+### Chop Shop Rewards
+
+**Current Values**
+
+| Vehicle | Cost | Teardown | Base Payout | Clean Payout, Mechanic | Hot Payout, Mechanic | Bust Payout | Base Risk |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Old-School Sedan | 12 Energy | 10 min | $140 | $154 | $84 | $0 | 18% |
+| South Cannon Coupe | 12 Energy | 15 min | $210 | $231 | $127 | $0 | 28% |
+
+Mechanic clean-payout bonus: 10%.
+
+Starting Mechanic risk snapshot:
+
+- Sedan: 6%
+- Coupe: 16%
+
+At the starting snapshot:
+
+- Sedan: about 94% clean, 4% hot, 2% bust.
+- Coupe: about 84% clean, 11% hot, 5% bust.
+
+**Expected Player Behavior**
+
+- Players begin with the Sedan.
+- The Coupe offers 50% more clean payout but 10 more risk percentage points and 5 more minutes.
+- Players can wait 10-15 minutes before claiming, so it is a strong short-session milestone.
+
+**Potential Exploits**
+
+- The Sedan is safe enough to become the dominant choice.
+- Its risk stays low when the Mechanic bonus and attributes are combined.
+- The Coupe is not meaningfully superior until the first upgrades or attribute gains.
+- No bay lock is expanded beyond one active job despite bay upgrade values in the schema.
+
+**Progression Bottlenecks**
+
+- Chop Shop cannot currently access upgrades.
+- The Mechanic's 10% reward bonus is positive but is not communicated in the UI.
+- The first Chop Shop loop requires a 10-minute wait, but the UI provides no activity while it runs.
+
+**Balance Concerns**
+
+- Sedan clean reward is 154 cash for 12 Energy plus 10 minutes.
+- One successful Sedan and a few jobs can reach Level 2 quickly.
+- Bust risk is low enough that failure has limited emotional impact.
+
+**Recommended Adjustments**
+
+1. Make the Coupe meaningfully higher reward and risk before Sedan becomes the only rational choice.
+2. Introduce rare parts or inventory only after the Chop Shop loop needs a second dimension.
+3. Add a visible clean/hot/bust explanation before boost.
+4. Preserve the Mechanic's advantage but avoid making it dwarf later archetypes.
+
+### Chop Shop Timers
+
+**Current Values**
+
+- Sedan: 10 real minutes
+- Coupe: 15 real minutes
+- Countdown is client-side after the server sends `completes_at`.
+- Claims reject until the server timestamp.
+
+**Expected Player Behavior**
+
+- A player should receive the job, see a countdown, leave or perform another action, and return.
+- A 10-minute Sedan timer fits a short return-based session.
+- A 15-minute Coupe timer requires longer session anticipation.
+
+**Potential Exploits**
+
+- Timestamp manipulation cannot change claim readiness if server checks remain authoritative.
+- Refreshing does not lose the job.
+- The job is not lost if the browser closes.
+
+**Progression Bottlenecks**
+
+- Players can currently boost only one timed job.
+- The UI does not provide a strong reason to remain or return before the first job completes.
+- The first return is 10 minutes away, not 60 seconds, but that may be too long for a vertical slice.
+
+**Balance Concerns**
+
+- 10 and 15 minutes are long for a first 15-minute mobile session.
+- The first Sedan can be completed once in the first 15 minutes, but only if the player waits.
+- Timers are currently independent of bay upgrades, but the schema contains upgrade levels.
+
+**Recommended Adjustments**
+
+1. Keep server timestamps and client countdowns.
+2. Consider 5-minute Sedan and 8-minute Coupe timers for the vertical slice.
+3. Add a second useful action or feedback during the wait.
+4. Tie future Bay upgrades to real parallel-slot and timer improvements.
+
+### Character Progression Speed
+
+**Current Values**
+
+- Level 1 to 2: 100 XP
+- Level 2 to 3: 200 XP
+- One skill point per level
+- Successful job actions add one matching attribute
+- Clean chop adds 1 Dexterity
+- Mechanic, Strategist, and Runner begin with different attributes
+
+**Expected Player Behavior**
+
+- New players reach Level 2 quickly.
+- Attribute gains provide visible progression after repeating one activity.
+- Players will associate certain archetypes with jobs only after seeing real outcomes.
+
+**Potential Exploits**
+
+- Because failure grants 50% XP and 35% cash, failure is not expensive enough to discourage spam.
+- Attribute gains are automatic and persistent, so repeated one-stat grinding is stronger than mixed activity.
+- XP, cash, and matching attribute gains can all be earned by repeating the easiest job.
+
+**Progression Bottlenecks**
+
+- Attribute gains are too slow to be perceived after a single visit.
+- Level 2 skill-point allocation is implemented only as stored data.
+- The current progression system does not gate new locations or upgrades.
+
+**Balance Concerns**
+
+- First progression is too fast and later progression is visibly steeper.
+- Level 2 may arrive before the player understands the loop.
+- Skill points can accumulate without an in-game placement choice.
+
+**Recommended Adjustments**
+
+1. Increase the first threshold slightly so Level 2 occurs after 1-2 minutes of normal play.
+2. Use a more predictable threshold formula.
+3. Add an allocation UI and enforce the spending step.
+4. Award activity attributes every 3-5 successful actions instead of every first success.
+
+### Time-to-Failure
+
+**Current Values**
+
+At full Energy:
+
+- Courier: 12 full jobs plus 4 partial Energy depending on UI spending pattern.
+- Swap: 8 full jobs.
+- Lookout: 10 full jobs.
+
+The first full recovery can arrive:
+
+- Nap: 15 Energy after 5 minutes.
+- Safe House: full Energy after 30 minutes.
+- Cold water: $12 for 10 Energy.
+- Breakfast plate: $30 for 25 Energy.
+
+**Expected Player Behavior**
+
+- A player reaches Energy-low status after about 8-12 jobs.
+- Without a Safe House rest, cold water or nap is available immediately.
+- Starting cash makes the first failure unlikely.
+
+**Potential Exploits**
+
+- $500 allows many recovery purchases.
+- No minimum job consequence forces the player to stop.
+- Heat remains recoverable only conceptually, not through a complete mechanic.
+
+**Progression Bottlenecks**
+
+- Time-to-failure is mainly "run out of Energy", not "make a bad decision."
+- The player can purchase out of many mistakes.
+- Chop Shop busts do not generate a meaningful soft-lock.
+
+**Balance Concerns**
+
+- The first session is likely too forgiving.
+- Failure should reduce confidence or time, not require a full wipe.
+- Recovery costs should become more relevant after daily money is lower.
+
+**Recommended Adjustments**
+
+1. Introduce short, recoverable bad outcomes at Heat thresholds.
+2. Reduce starting cash or scale recovery prices with early progression.
+3. Keep nap and rest free because soft-lock prevention is important.
+4. Add one partial-consequence failure state, such as lost cash or short restricted status.
+
+### Time-to-First-Upgrade
+
+**Current Values**
+
+- Chop Shop upgrades are stored in the schema:
+  - Bay level
+  - Tools level
+  - Security level
+- No shop purchase or upgrade action exists in Milestone 2.
+- Bay, Tools, and Security values remain at 1.
+- No first upgrade is achievable.
+
+**Expected Player Behavior**
+
+- Players complete a Chop Shop activity but have no reinvestment choice.
+- The strongest loop is currently Jobs/Chop/Recovery rather than a Shop/Empire reinvestment loop.
+- Players may finish 15-60 minutes of activity without an upgrade milestone.
+
+**Potential Exploits**
+
+- None yet, because upgrades do not exist.
+- The lack of a sink makes all cash accumulation low-risk and low-meaning.
+
+**Progression Bottlenecks**
+
+- Cash has no immediate use in M2.
+- The first upgrade milestone is not achieved, violating a complete closed core-loop target.
+
+**Balance Concerns**
+
+- This is the largest Milestone 2 balance gap.
+- A long session can generate cash and XP without a visible reinvestment.
+- The economy lacks a meaningful cash sink.
+
+**Recommended Adjustments**
+
+1. Implement a Day-1 first upgrade track before expanding to other systems.
+2. Recommended initial target: first Security or Tools upgrade around 5-10 clean/partial jobs.
+3. Set bay, tool, and security costs only after a full progression simulation.
+4. Do not add property purchases until the Chop Shop upgrade loop works.
+
+## C. Root Cause
+
+Milestone 2 provides strong server authority and a credible vertical slice, but economy values were created as isolated placeholders:
+
+- Job payouts are independent of one another.
+- Chop Shop payouts are independent of a cash sink.
+- Heat increases but has no complete in-Milestone consequence.
+- XP thresholds are simple but disconnected from unlocks.
+- Recovery is free or inexpensive relative to starting cash.
+- Upgrade systems exist in schema only.
+
+The main cause is that the first playable loop is not yet a closed reinvestment loop.
+
+## D. Risks
+
+### Technical Risk
+
+- The chop claim only updates the `chop_jobs` status and character in separate statements inside a D1 batch.
+- Batches do not provide a rollback guarantee for every reported result in non-D1 implementations.
+- Premature claim and duplicate claim protection should be tested with concurrent requests.
+
+### UX Risk
+
+- The player may not understand risk, Heat, payout, and return timing before starting Chop Shop.
+- High Heat has no obvious in-scope treatment.
+- Level and skill-point changes lack visible allocation feedback.
+
+### Security Risk
+
+- APIs validate the character on the server and do not accept payout or XP values.
+- Client-supplied job/vehicle/item keys are resolved against server catalogs.
+- Randomness is server-side.
+
+### Scope Risk
+
+- Adding arrest, properties, or Downtown before upgrade balancing would expand scope beyond the approved milestone.
+
+### Maintenance Risk
+
+- Placeholder economic constants are spread across catalogs and engines.
+- Upgrade prices and progression formulas need a shared economy catalog before implementation.
+
+## E. Recommendations
+
+Priority recommendations:
+
+1. **Complete the cash sink loop:** add the first Bay, Tools, or Security upgrade before extending to Milestone 3.
+2. **Make the Chop Shop the flagship value:** keep Sedan accessible, make Coupe a meaningful aspirational risk/reward choice.
+3. **Complete Heat consequences:** add a visible risk band and at least one in-Milestone Heat reduction or arrest event.
+4. **Tune recovery as a resource decision:** preserve nap/rest soft-lock protection but make cash recovery more meaningful.
+5. **Slow automatic one-stat grinding:** require a visible mix of activities or milestones for attribute growth.
+6. **Separate job roles:** Courier, Swap, and Lookout should differ in more than payout and Energy.
+7. **Defer major balancing numbers until a first upgrade exists:** some payouts can be set correctly only after the reinvestment target is known.
+
+## F. Implementation Plan
+
+### Now
+
+No code implementation.
+
+Before changes, approve:
+
+- First upgrade target
+- Starting cash
+- Sedan/Coupe timers
+- Heat consequence
+- City/economy display requirements
+
+### Next
+
+After first-upgrade and Heat decisions are approved:
+
+- Implement the minimal upgrade catalog
+- Add server-authoritative purchase validation
+- Add consequence feedback for high Heat
+- Add skill-point allocation UI
+
+### Later
+
+- Milestone 3 gym, properties, and story economy
+- Full arrest and Jail/Hospital systems
+- Balance tuning based on real play sessions
+
+## G. Files Affected
+
+No files are currently recommended for modification.
+
+For future implementation, likely files are:
+
+- [jobs.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\catalog\jobs.ts)
+- [chop-shop.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\catalog\chop-shop.ts)
+- [recovery.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\catalog\recovery.ts)
+- [jobs.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\jobs.ts)
+- [chop-shop.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\chop-shop.ts)
+- [progression.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\progression.ts)
+- [recovery.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\recovery.ts)
+- [cannon-corner.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\cannon-corner.ts)
+
+## H. Proposed Changes
+
+No changes are proposed for implementation in this phase.
+
+This report proposes the following balancing questions for approval:
+
+- What should the first Chop Shop upgrade cost?
+- How quickly should it be achievable?
+- Which Heat threshold creates a meaningful consequence?
+- How often should Heat reduce street-job odds?
+- How much progression should 15 minutes, 1 hour, and 1 day provide?
+
+## I. Expected Outcome
+
+The balancing target is a visible, repeatable loop that feels:
+
+- Rewarding but not instantly trivial
+- Risky but not arbitrary
+- Progressive but not grind-heavy
+- Punishing only when the player ignores obvious state and risk
+
+Success measures:
+
+- A typical first level is earned within 15-20 minutes.
+- A first upgrade is possible within the first hour or short first-day session.
+- Players can recognize why a job failed.
+- Heat remains a visible and actionable state.
+- Chop Shop risk is understood before the boost.
+
+## J. Next Step
+
+Review and approve the first balancing targets: first upgrade, Heat consequence, and Chop Shop timer/payout direction.
+
+## Simulated Playthrough
+
+### First 15 Minutes
+
+**Baseline assumptions**
+
+- Starting cash: $500
+- Starting Energy: 100
+- Mechanic Dexterity: 8
+- Mechanic Street Smarts: 5
+- Player chooses the Courier for fast actions
+- No prior Heat
+
+**Likely route**
+
+1. Run 5-6 Couriers.
+2. Gain about 90-108 XP.
+3. Reach approximately Level 2 after 6 successful Couriers.
+4. Earn about $300 on successful runs before RNG variation.
+5. Raise Dexterity and gain Heat.
+6. Start one Sedan Chop.
+7. Leave or complete another short action while 10 minutes pass.
+
+**Progression assessment**
+
+- **Cash:** Rewarding
+- **XP:** Slightly fast
+- **Risk:** Too low
+- **Energy:** Comfortable
+- **Time-to-first-upgrade:** Not possible
+- **First-15-minute feeling:** A good tutorial, but more promising than complete
+
+### First Hour
+
+**Likely route**
+
+1. Rest once or use naps and free recovery.
+2. Finish 2-4 Sedan jobs.
+3. Mix Courier, Lookout, and Swap jobs.
+4. Accumulate $1,000+ before costs.
+5. Increase Heat.
+6. Reach Level 2 and begin approaching Level 3.
+
+**Progression assessment**
+
+- **Cash:** Too abundant relative to available sinks
+- **XP:** Fast to moderate
+- **Chop Shop:** Strongest feature, but mechanically repetitive
+- **Heat:** Increasing without meaningful enforcement
+- **Recovery:** Too forgiving
+- **First-hour feeling:** Rewarding but missing a reinvestment decision
+
+### First Day
+
+**Likely route**
+
+1. Repeat Courier for reliable cash.
+2. Alternate Sedan and Coupe based on available time.
+3. Recover for free or buy recovery as needed.
+4. Continue earning XP and activity attributes.
+5. Accumulate enough cash for future purchases.
+6. Encounter no hard arrest or Empire milestone.
+
+**Progression assessment**
+
+- **Cash:** Too high relative to available spending
+- **XP:** Fast at low levels
+- **Risk:** Limited
+- **Failure:** Not punitive
+- **Upgrade:** No achievable first upgrade
+- **First-day feeling:** A foundation loop, not yet a complete progression loop
+
+## Overall Verdict
+
+Milestone 2 is currently **too forgiving and too grind-friendly**, but not necessarily too slow for a first vertical slice.
+
+- Early cash feels usable but has nowhere meaningful to go.
+- Job XP is fast enough to reach the first level quickly.
+- Chop Shop pacing is engaging but needs stronger failure consequences.
+- Recovery removes too much friction.
+- Heat needs a complete counterplay loop.
+- The missing first upgrade is the largest progression gap.
+
+The next balancing approval should target a first upgrade, Heat consequence, and a realistic first-hour first-upgrade milestone before implementing economy changes.
+
+## 10 Simulated Player Journeys
+
+**Simulation method**
+
+Each journey assumes 60 minutes of active play, starting with:
+
+- $500 cash
+- 100/100 Energy
+- Level 1
+- 0 XP
+- 0 Heat
+- Mechanic archetype unless otherwise stated
+- One active Sedan bay
+- Sedan: 8-minute teardown
+- Coupe: 12-minute teardown
+- Street success chances use the implemented server formula
+- Results use typical values, not random-maximum or random-minimum outcomes
+
+### 1. Risk-Averse Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** Courier, Safe House rest, Sedan Chop only
+- **Cash earned:** About $850-$950
+- **XP earned:** About 300-360
+- **Heat generated:** 10-18
+- **Arrests:** 0 expected
+- **Recovery usage:** 1 nap or 1 rest
+- **Upgrade purchases:** Security Level 2
+- **Level reached:** 3
+
+**Assessment:** Strongly viable. The first upgrade is reachable and the player remains below arrest thresholds.
+
+**Concerns:** Low Heat never becomes important, so the current Heat and arrest system is mostly avoided rather than managed.
+
+### 2. Aggressive Grinder
+
+- **Time played:** 60 minutes
+- **Likely actions:** Repeat Courier or Clean Parts Swap until Energy is exhausted
+- **Cash earned:** About $1,100-$1,350
+- **XP earned:** About 420-520
+- **Heat generated:** 35-55
+- **Arrests:** 0-1 possible
+- **Recovery usage:** Cold water, nap, rest, or repeated paid recovery
+- **Upgrade purchases:** Security Level 2
+- **Level reached:** 4
+
+**Assessment:** Highest cash and XP in the opening hour.
+
+**Concerns:** This is the dominant low-risk grind. Failed jobs still pay 35% and award half XP, making failure inexpensive. Heat eventually reduces success odds but does not stop grinding.
+
+### 3. Chop Shop Focused Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** Three to six Sedan teardowns with limited street jobs
+- **Cash earned:** About $850-$1,050
+- **XP earned:** About 180-260
+- **Heat generated:** 20-32
+- **Arrests:** 0 expected
+- **Recovery usage:** 1-2 naps or paid recovery
+- **Upgrade purchases:** Security Level 2
+- **Level reached:** 2-3
+
+**Assessment:** The Chop Shop is engaging and should be a flagship, but no Coupe, Tools, or Bay advantage makes the Sedan the dominant option.
+
+**Concerns:** The Coupe is too easy to ignore at this stage because the Sedan has only a lower base reward and no meaningful lifestyle difference.
+
+### 4. Recovery-Heavy Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** Run jobs, buy Cold Water or Breakfast, nap, and rest
+- **Cash earned:** About $600-$900 gross
+- **XP earned:** About 250-320
+- **Heat generated:** 15-30
+- **Arrests:** 0 expected
+- **Recovery usage:** 2-4 paid purchases, 1 nap, or 1 rest
+- **Upgrade purchases:** Possibly Security Level 2
+- **Level reached:** 2-3
+
+**Assessment:** Recovery is manageable and supports short sessions.
+
+**Concerns:** Paid recovery is not required because free nap/rest remains strong. Recovery-heavy players can trade cash for uptime without gaining a unique advantage.
+
+### 5. XP-Focused Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** Mix Clean Parts Swap and Chop Shop for level gains
+- **Cash earned:** About $700-$950
+- **XP earned:** About 340-420
+- **Heat generated:** 28-42
+- **Arrests:** 0-1 possible
+- **Recovery usage:** 1-2 free or paid recovery actions
+- **Upgrade purchases:** Security Level 2
+- **Level reached:** 3-4
+
+**Assessment:** XP is faster in this setup but not so fast that progression becomes meaningless.
+
+**Concerns:** The 120/180/260 XP thresholds are reasonable, but the UI does not clearly forecast Level 2 or Level 3 completion at the activity level.
+
+### 6. New Player with No Strategy
+
+- **Time played:** 60 minutes
+- **Likely actions:** Random selection of jobs and Chop Shop
+- **Cash earned:** About $650-$900
+- **XP earned:** About 220-300
+- **Heat generated:** 20-35
+- **Arrests:** 0-1 possible
+- **Recovery usage:** 1-2 recoveries
+- **Upgrade purchases:** May reach Security Level 2 late in the hour
+- **Level reached:** 2-3
+
+**Assessment:** The first hour remains understandable and forgiving.
+
+**Concerns:** Street Jobs and Chop Shop do not strongly explain which activity is the best choice for the player's goal.
+
+### 7. High-Heat Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** Repeat high-yield jobs and Coupe/Sedan activity despite Heat
+- **Cash earned:** About $900-$1,200 before arrest losses
+- **XP earned:** About 300-430
+- **Heat generated:** 70-100
+- **Arrests:** 1-3 possible
+- **Recovery usage:** 1-3
+- **Upgrade purchases:** Security Level 2
+- **Level reached:** 3-4
+
+**Assessment:** Highest short-term reward but excessive system risk.
+
+**Concerns:** At 70+ Heat, street arrest rolls begin. At 85+ Heat, arrest reaches 8%. Chop bust arrest chance can reach 35% in the worst Heat state. The consequence is meaningful but may feel binary because Heat cannot be lowered quickly outside one rest.
+
+### 8. Low-Heat Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** Courier, Sedan, conservative Heat management
+- **Cash earned:** About $850-$1,000
+- **XP earned:** About 240-320
+- **Heat generated:** 5-15
+- **Arrests:** 0
+- **Recovery usage:** 1 or fewer
+- **Upgrade purchases:** Security Level 2
+- **Level reached:** 2-3
+
+**Assessment:** Safe and stable.
+
+**Concerns:** It does not create a Heat tradeoff, so a low-Heat player can ignore the risk system with little cost.
+
+### 9. Upgrade-First Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** High-payout jobs until $650 is available, then immediately buy Security Level 2
+- **Cash earned:** About $900-$1,100
+- **XP earned:** About 260-360
+- **Heat generated:** 20-35
+- **Arrests:** 0 expected
+- **Recovery usage:** 1-2
+- **Upgrade purchases:** Security Level 2
+- **Level reached:** 2-3
+
+**Assessment:** This is the best intended strategy in the first hour.
+
+**Concerns:** After buying Security 2, the next visible target is not implemented and Tools/Bay/Empire goals remain locked. Cash may become meaningful only as a held balance.
+
+### 10. Cash-Hoarding Player
+
+- **Time played:** 60 minutes
+- **Likely actions:** Avoid recovery and upgrades; repeat low-cost jobs
+- **Cash earned:** About $1,200-$1,500
+- **XP earned:** About 350-450
+- **Heat generated:** 30-60
+- **Arrests:** 0-1 possible
+- **Recovery usage:** Minimal
+- **Upgrade purchases:** 0
+- **Level reached:** 3-4
+
+**Assessment:** This is a possible exploit/hoarding strategy.
+
+**Concerns:** It has no immediate downside beyond lost opportunities. The hoarder reaches high cash and level without using the first meaningful sink.
+
+## A. Objective
+
+Evaluate the balance of 10 player archetypes after Milestone 2.5 and identify the strongest, weakest, and dominant play patterns.
+
+## B. Findings
+
+### Best Strategy
+
+The intended best strategy is a **balanced Chop Shop and street-job loop**:
+
+1. Complete 3-5 low-risk street jobs.
+2. Start a Sedan.
+3. Use the countdown window for one short recovery or job.
+4. Claim the chop.
+5. Purchase Security Level 2.
+6. Continue one Sedan at a time while managing Heat.
+
+This provides the highest broad value:
+
+- Upgrade progress
+- XP
+- Chop Shop rewards
+- Manageable Heat
+- Minimal arrest risk
+
+### Worst Strategy
+
+The worst strategy is an uncontrolled high-Heat grind:
+
+- Repeat highest-yield jobs
+- Ignore rest and Heat bands
+- Continue Chop Shop at 85+ Heat
+- Never use the Security upgrade
+
+This can generate high gross cash and XP but exposes the player to 35% chop-bust arrest risk, street arrests, and 10-minute Jail.
+
+### Dominant Strategy
+
+The Courier remains the dominant early grind.
+
+Reasons:
+
+- Lowest Energy cost
+- 55-dollar success payout
+- 18 XP
+- Lowest success Heat
+- Repetition requires no wait
+- It improves Dexterity
+
+Clean Parts Swap has more XP and payout but costs 12 Energy and no unique item or Heat benefit. Lookout also lacks a distinct advantage.
+
+### Exploitable Loops
+
+1. **Courier repetition:** low risk, low cost, repeatable.
+2. **Failure tolerance:** failed jobs still award 35% payout and 50% XP.
+3. **Safe House rest:** full Energy and -15 Heat, once every 45 minutes.
+4. **Chop claim rerolls:** bust chance is still low for starting Sedan players.
+5. **No-spending progression:** every upgrade except Security 2 is locked or unavailable.
+
+### Dead Content
+
+- Clean Parts Swap currently has insufficient identity.
+- Lookout lacks a distinct mechanic.
+- Coupe is an optional second choice rather than an aspiration.
+- Security 2 is the only implemented upgrade.
+- Later Economic Ladder targets are not playable.
+- Bail/Jail escape activities do not exist, so Jail is purely a countdown.
+
+### Economy Bottlenecks
+
+- Security 2 is the only cash sink in the implemented loop.
+- After Security 2, cash has no meaningful use until later milestones.
+- Future ladder costs are not currently reachable or testable.
+- Starting cash is high enough to make the first hour less consequential.
+- Chop Shop cash becomes the main reinvestment loop.
+
+### Unreachable Upgrades
+
+The following ladder targets are not currently reachable:
+
+- Tools Level 2
+- Bay Level 2
+- Cannon Corner Recovery Capacity
+- South Cannon Car Wash
+- Security Level 3
+- Gym package
+- Velvet Lounge front
+- Downtown Access preparation
+- Tools Level 3
+
+They are intentionally future targets, but some are already visible, which could create an expectation gap.
+
+### Excessively Punishing Mechanics
+
+- 10-minute Jail at 85+ Heat could feel too severe if street arrests occur without a visible in-activity countdown or warning.
+- Chop bust arrest can reach 35% at high Heat, which is punitive when combined with a 10-minute cooldown.
+- 10% street/arrest cash loss can feel severe after a low-cash loss streak.
+- The player can be jailed without a detailed, preceding arrest-risk indicator.
+
+## C. Root Cause
+
+The simulation confirms that Milestone 2.5 has a good first cash sink but:
+
+- Courier remains the most efficient repeatable activity.
+- Job identities are too similar.
+- Heat does not have enough in-hour tradeoffs below 70.
+- The Economic Ladder is visible but mostly nonfunctional.
+- Jail has no strategic escape or recovery choice.
+- Starting cash and free recovery make the early economy forgiving.
+
+## D. Risks
+
+- A player can intentionally hoard and avoid all risk.
+- An aggressive player can reach the upgrade quickly and keep cash.
+- Random arrest variance can feel unfair before a clear risk explanation.
+- Chop Shop timers create downtime unless a second job is available.
+- Future ladder targets may become inaccessible before Milestone 3 economy data is complete.
+
+## E. Recommendations
+
+1. **Reduce Courier dominance:** increase the role of success thresholds or make Courier provide slower progression after repeated use.
+2. **Add distinct job roles:** Swap should expose rare or no-Heat advantages; Lookout should reduce risk or reveal risk odds.
+3. **Complete the first post-Security goal:** show Tools Level 2 or Bay Level 2 as the next currently reachable target instead of a list that is mostly unavailable.
+4. **Add a short high-Heat control:** let players lower Heat through a low-cost in-Milestone action rather than only 45-minute rest.
+5. **Warn before arrest risk:** show projected arrest chance immediately next to the job and Chop Shop action.
+6. **Make Jail recoverable:** add release timing and a free or low-cost walkout choice, but keep server authority.
+7. **Tighten failure rewards:** failed jobs should delay XP and progress more clearly.
+8. **Make Coupe a real decision:** increase payout, add rare parts, or improve Heat efficiency.
+9. **Hold future ladder targets until unlocked:** dead targets should not appear as spending goals.
+10. **Add a second first-hour cash sink:** a Cannon Corner upgrade or a fixed tools purchase could prevent post-upgrade hoarding.
+
+## F. Implementation Plan
+
+No implementation is recommended until these playtest findings are approved.
+
+### Now
+
+- Approve only recommendation changes
+- Do not begin Milestone 3
+
+### Next
+
+- Add one post-Security reachable target
+- Add risk previews
+- Improve job identities
+- Add Jail countdown recovery feedback
+
+### Later
+
+- Implement the remaining ladder levels
+- Add property and Gym sinks
+
+## G. Files Affected
+
+No files should be modified until approval.
+
+Future likely files:
+
+- [jobs.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\catalog\jobs.ts)
+- [chop-shop.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\catalog\chop-shop.ts)
+- [economy.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\catalog\economy.ts)
+- [heat.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\heat.ts)
+- [jobs.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\jobs.ts)
+- [chop-shop.ts](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\server\engine\chop-shop.ts)
+- [ChopShopPanel.tsx](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\components\game\ChopShopPanel.tsx)
+- [JobsPanel.tsx](C:\Users\iambj\Documents\GitHub Repo Projects\southcannonkings\src\components\game\JobsPanel.tsx)
+
+## H. Proposed Changes
+
+No changes are proposed for implementation in this phase.
+
+The proposal is limited to balance recommendations.
+
+## I. Expected Outcome
+
+Successful balancing should produce:
+
+- One clear best strategy
+- A weaker but viable alternative strategy
+- No unavoidable dominant grind
+- A visible second reinvestment goal
+- Clear arrest warnings
+- Useful job differences
+- Meaningful Chop Shop risk
+- A reachable ladder throughout the first several sessions
+
+## J. Next Step
+
+Approve the first post-Security target and Heat/job balance changes before implementation.
+
+## Post-Milestone 2.6 First-Hour and Five-Hour Review
+
+### First-Hour Review
+
+**Validation assumptions**
+
+- The player uses a mix of Courier, Lookout, Swap, and Sedan Chop.
+- Security Level 2 costs $650.
+- Tools Level 2 costs $900.
+- Bay Level 2 costs $1,250.
+- Recovery Pass costs $1,650.
+
+**Likely first-hour path**
+
+- A balanced player reaches Security Level 2 after about 45-75 minutes.
+- Courier remains useful but reaches repeated-run Heat sooner.
+- Lookout provides a low-Heat risk preview.
+- Swap offers higher payout and a chance to earn cleaning parts.
+- A Mechanic Sedan still has the strongest early Chop Shop reliability.
+
+**First-hour assessment**
+
+- Security Level 2 is reachable and visible.
+- Tools and Bay are visible as the next economy goals.
+- Courier is less dominant but still efficient.
+- Lookout and Swap now serve different roles.
+- Arrest and Jail remain predictable from pre-action risk labels.
+- The first hour should feel more deliberate than before.
+
+### Five-Hour Review
+
+**Likely five-hour path**
+
+- Security Level 2 is purchased in the first two hours.
+- Tools or Bay becomes the next meaningful target.
+- Players can reach Bay or Tools within hours 2-3.
+- Recovery Pass becomes a late five-hour purchase.
+- Cash is less likely to sit unused for long periods.
+
+**Five-hour assessment**
+
+- The ladder provides continuous reinvestment.
+- Activities remain distinct enough to support varied strategies.
+- The Bay upgrade rewards scheduling rather than automatic payout.
+- Tools reward clean Chop outcomes and rare parts.
+- Recovery Pass reduces, but does not remove, Energy management.
+
+### Remaining Concern
+
+Milestone 2.6 now provides several first-five-hour targets, but the Coupe, Gym, property, and Empire systems remain unavailable. The next milestone should not begin until real human play confirms that the Bay/Tools/Recovery purchasing sequence feels achievable.
