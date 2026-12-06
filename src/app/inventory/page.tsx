@@ -7,10 +7,12 @@ import { getItems } from "@/server/engine/items";
 import { getCrib } from "@/server/engine/crib";
 import { garageSize } from "@/server/engine/crib-math";
 import { stealChance } from "@/server/engine/car-math";
+import { INVENTORY_TABS, pickTab } from "@/server/catalog/hub";
 import { GameShell } from "@/components/game/GameShell";
 import { InventoryScreen } from "@/components/game/InventoryScreen";
 
-export default async function InventoryPage() {
+export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  const { tab } = await searchParams;
   const character = await getCharacter();
   if (!character) redirect("/create");
   const id = String(character.id);
@@ -18,6 +20,7 @@ export default async function InventoryPage() {
   return (
     <GameShell character={character}>
       <InventoryScreen
+        initialTab={pickTab(Array.isArray(tab) ? tab[0] : tab, INVENTORY_TABS, "gear")}
         tiers={tiers}
         cars={cars}
         items={items}

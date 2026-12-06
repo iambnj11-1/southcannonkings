@@ -5,11 +5,13 @@ import { getCrib } from "@/server/engine/crib";
 import { getCrew } from "@/server/engine/crew";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { getUnseenReports } from "@/server/engine/raids";
+import { TURF_TABS, pickTab } from "@/server/catalog/hub";
 import { crewBonuses, crewSlots, raidChance, raidPower, totalDefense } from "@/server/engine/crib-math";
 import { GameShell } from "@/components/game/GameShell";
 import { TurfScreen } from "@/components/game/TurfScreen";
 
-export default async function TurfPage() {
+export default async function TurfPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  const { tab } = await searchParams;
   const character = await getCharacter();
   if (!character) redirect("/create");
   const id = String(character.id);
@@ -36,6 +38,7 @@ export default async function TurfPage() {
   return (
     <GameShell character={character}>
       <TurfScreen
+        initialTab={pickTab(Array.isArray(tab) ? tab[0] : tab, TURF_TABS, "income")}
         owned={owned}
         level={Number(character.level)}
         cash={cash}

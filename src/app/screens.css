@@ -186,3 +186,75 @@ button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px
   .tile { min-height: 86px; }
   .row-card { min-height: 58px; padding: 8px 10px; }
 }
+
+/* ---------- Mission Control (Home) ---------- */
+.home-hub {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start;
+  width: 100%; max-width: 1500px; margin: 0 auto; padding: 12px 14px;
+}
+.home-hub .screen { padding: 0; max-width: none; margin: 0; }
+
+.hub { min-width: 0; }
+/* The stage is as wide as the space allows, but never taller than the screen, so Home never scrolls on a desktop. */
+.hub-stage {
+  position: relative; overflow: hidden; container-type: inline-size; background: #000;
+  width: min(100%, calc((100dvh - 130px) * 1376 / 768)); margin: 0 auto; border: 1px solid var(--line);
+}
+.hub-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.hub-locked {
+  position: absolute; display: grid; place-items: center; background: rgba(0, 0, 0, .42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04); pointer-events: none;
+}
+.hub-locked span { font-size: clamp(9px, 1.1cqw, 13px); letter-spacing: .18em; text-transform: uppercase; color: rgba(194, 188, 174, .55); }
+
+.hub-room {
+  position: absolute; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px;
+  padding: 1.2cqw 1.4cqw; color: var(--paper);
+  background: linear-gradient(to top, rgba(8, 8, 10, .86), rgba(8, 8, 10, 0) 48%);
+  box-shadow: inset 0 0 0 1px rgba(217, 138, 43, 0); transition: box-shadow .15s, background .15s;
+}
+.hub-room:hover, .hub-room:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--amber);
+  background: linear-gradient(to top, rgba(8, 8, 10, .92), rgba(217, 138, 43, .08) 60%);
+  outline: none;
+}
+.hub-room-name { font-family: Georgia, serif; font-size: clamp(14px, 2cqw, 22px); line-height: 1.1; }
+.hub-room-line { font-size: clamp(11px, 1.4cqw, 15px); color: #d8d2c4; }
+
+.hub-tabs {
+  position: absolute; top: 1.4cqw; left: 50%; transform: translateX(-50%); display: flex; gap: .5cqw; align-items: stretch;
+  font-size: clamp(11px, 1.4cqw, 16px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+}
+.hub-tabs a, .hub-heat {
+  display: inline-flex; align-items: center; gap: .6em; padding: .55em 1.1em;
+  background: rgba(10, 10, 12, .78); border: 1px solid #3a3326; color: #cfc8b8;
+}
+.hub-tabs a small { color: var(--amber); font-size: .9em; letter-spacing: 0; }
+.hub-tabs a:hover, .hub-tabs a:focus-visible { color: var(--paper); border-color: var(--amber); outline: none; }
+.hub-heat { color: var(--muted); }
+.hub-heat b { color: #cf7068; }
+
+.hub-corner {
+  position: absolute; top: 1.4cqw; right: 1.6cqw; display: grid; gap: .2em; text-align: right;
+  font-size: clamp(11px, 1.5cqw, 16px); color: var(--muted); text-shadow: 0 1px 6px #000;
+}
+.hub-corner b { color: var(--gold); }
+
+.hub-alert {
+  position: absolute; right: 1.4cqw; bottom: 1.4cqw; display: grid; gap: .15em; min-width: 14cqw; padding: .7em 1.1em;
+  background: rgba(10, 10, 12, .82); border: 1px solid #3a3326; color: #cfc8b8; font-size: clamp(11px, 1.4cqw, 16px);
+}
+.hub-alert b { font-size: .8em; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.hub-alert.hot { border-color: #7a3a33; background: rgba(32, 14, 12, .88); color: #f0c2bb; }
+.hub-alert.hot b { color: #ff8b7d; }
+@media (prefers-reduced-motion: no-preference) {
+  .hub-alert.hot { animation: hub-pulse 2.2s ease-in-out infinite; }
+  @keyframes hub-pulse { 50% { box-shadow: 0 0 0 3px rgba(207, 112, 104, .28); } }
+}
+
+/* Narrower screens: the side cards drop below the picture. (The phone layout is a later pass.) */
+@media (max-width: 1100px) {
+  .home-hub { grid-template-columns: 1fr; }
+  .hub-stage { width: 100%; }
+}

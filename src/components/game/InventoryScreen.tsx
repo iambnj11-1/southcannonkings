@@ -6,10 +6,12 @@ import { WhipPanel } from "@/components/game/WhipPanel";
 import { useToast } from "@/components/shared/useToast";
 import type { Car } from "@/server/engine/car-math";
 import type { GearTiers } from "@/server/engine/gear-math";
+import type { InventoryTab } from "@/server/catalog/hub";
 
 type Tab = "gear" | "whip" | "items";
 
 export function InventoryScreen({
+  initialTab = "gear",
   tiers,
   cars,
   items,
@@ -20,6 +22,7 @@ export function InventoryScreen({
   garage,
   summary,
 }: {
+  initialTab?: InventoryTab;
   tiers: GearTiers;
   cars: Car[];
   items: { key: string; name: string; quantity: number }[];
@@ -30,7 +33,7 @@ export function InventoryScreen({
   garage: number;
   summary: string;
 }) {
-  const [tab, setTab] = useState<Tab>("gear");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const { toast, show } = useToast();
 
   return (

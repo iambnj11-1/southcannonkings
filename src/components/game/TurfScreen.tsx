@@ -10,8 +10,10 @@ import { RaidReportCard } from "@/components/game/RaidReportCard";
 import { useToast } from "@/components/shared/useToast";
 import type { CribState, CrewMember } from "@/server/engine/crib-math";
 import type { RaidReport } from "@/server/engine/raid-report";
+import type { TurfTab } from "@/server/catalog/hub";
 
 export function TurfScreen({
+  initialTab = "income",
   owned,
   level,
   cash,
@@ -22,6 +24,7 @@ export function TurfScreen({
   reports,
   syncedAt,
 }: {
+  initialTab?: TurfTab;
   owned: Record<string, OwnedProperty>;
   level: number;
   cash: number;
@@ -33,7 +36,7 @@ export function TurfScreen({
   syncedAt: number;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"income" | "crib" | "crew">("income");
+  const [tab, setTab] = useState<TurfTab>(initialTab);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const { toast, show } = useToast();
