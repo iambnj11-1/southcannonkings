@@ -11,7 +11,7 @@ const navigation = [
   { href: "/city", label: "Home", short: "Home", also: ["/safe-house", "/cannon-corner", "/character"] },
   { href: "/jobs", label: "Jobs", short: "Jobs", also: ["/chop-shop"] },
   { href: "/fight", label: "Fight", short: "Fight", also: [] as string[] },
-  { href: "/gear", label: "Gear", short: "Gear", also: [] as string[] },
+  { href: "/inventory", label: "Inventory", short: "Inventory", also: ["/gear"] },
   { href: "/turf", label: "Turf", short: "Turf", also: [] as string[] },
 ];
 

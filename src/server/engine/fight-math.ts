@@ -1,4 +1,8 @@
-import type { GearBonuses } from "@/server/engine/gear-math";
+/** Flat points from gear and the whip. */
+export interface CombatBonuses {
+  attack: number;
+  defense: number;
+}
 
 export interface FighterStats {
   strength: number;
@@ -7,7 +11,7 @@ export interface FighterStats {
 }
 
 /** Strength and Endurance count double, Level counts double, gear adds flat points. */
-export function fighterPower(stats: FighterStats, gear: GearBonuses) {
+export function fighterPower(stats: FighterStats, gear: CombatBonuses) {
   return stats.strength * 2 + stats.endurance * 2 + stats.level * 2 + gear.attack + gear.defense;
 }
 

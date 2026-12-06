@@ -1,8 +1,7 @@
 import { env } from "cloudflare:workers";
 import { STREET_JOBS, type StreetJobKey } from "@/server/catalog/jobs";
 import { applyXp } from "@/server/engine/progression";
-import { getGearTiers } from "@/server/engine/gear";
-import { gearBonuses } from "@/server/engine/gear-math";
+import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { streetJobSuccessChance } from "@/server/engine/job-math";
 import { getHeatBand, getStreetArrestChance, randomPercent } from "@/server/engine/heat";
 
@@ -40,11 +39,12 @@ export async function runStreetJob(characterId: string, jobKey: StreetJobKey) {
 
   const attributeColumn = job.attribute === "streetSmarts" ? "street_smarts" : job.attribute;
   const attributeValue = Number(character[attributeColumn] ?? 5);
-  const gear = gearBonuses(await getGearTiers(characterId));
-  const successChance = streetJobSuccessChance(attributeValue, Number(character.heat), gear.jobSuccess);
+  const bonuses = await getPlayerBonuses(characterId);
+  const successChance = streetJobSuccessChance(attributeValue, Number(character.heat), bonuses.jobSuccess);
   const succeeded = randomPercent() < successChance;
   const payout = succeeded ? job.basePayout : Math.floor(job.basePayout * 0.35);
-  let heatGain = succeeded ? job.heatGain : job.heatGain + 2;
+  // Tires on your whip shave Heat off every job (never below 1).
+  let heatGain = Math.max(1, (succeeded ? job.heatGain : job.heatGain + 2) - bonuses.heatReduction);
   if (job.key === "courier" && succeeded) {
     const recent = await database
       .prepare(

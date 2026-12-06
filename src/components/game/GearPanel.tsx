@@ -4,15 +4,21 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GEAR, GEAR_SLOTS, findGear, type GearSlot } from "@/server/catalog/gear";
 import type { GearTiers } from "@/server/engine/gear-math";
-import { gearBonuses } from "@/server/engine/gear-math";
-import { useToast } from "@/components/shared/useToast";
 
-export function GearScreen({ tiers, level, cash }: { tiers: GearTiers; level: number; cash: number }) {
+export function GearPanel({
+  tiers,
+  level,
+  cash,
+  show,
+}: {
+  tiers: GearTiers;
+  level: number;
+  cash: number;
+  show: (text: string) => void;
+}) {
   const router = useRouter();
   const [slot, setSlot] = useState<GearSlot>("weapon");
   const [busy, setBusy] = useState(false);
-  const { toast, show } = useToast();
-  const bonuses = gearBonuses(tiers);
   const slotInfo = GEAR_SLOTS.find((entry) => entry.slot === slot)!;
 
   async function buy(tier: number) {
@@ -29,13 +35,8 @@ export function GearScreen({ tiers, level, cash }: { tiers: GearTiers; level: nu
   }
 
   return (
-    <div className="screen">
-      <div className="screen-title">
-        <h1>Gear</h1>
-        <p className="eyebrow">Atk +{bonuses.attack} · Def +{bonuses.defense} · Jobs +{bonuses.jobSuccess}%</p>
-      </div>
-
-      <div className="slot-row" role="tablist" aria-label="Gear slots">
+    <>
+      <div className="slot-row two" role="tablist" aria-label="Gear slots">
         {GEAR_SLOTS.map((entry) => {
           const owned = tiers[entry.slot] ? findGear(entry.slot, tiers[entry.slot]!) : undefined;
           return (
@@ -65,7 +66,7 @@ export function GearScreen({ tiers, level, cash }: { tiers: GearTiers; level: nu
             <div>
               <h3>{item.name}</h3>
               <div className="chips">
-                <span><b>+{item.bonus}{slot === "vehicle" ? "%" : ""}</b> {slotInfo.stat}</span>
+                <span><b>+{item.bonus}</b> {slotInfo.stat}</span>
                 {!isOwned && <span>${item.price.toLocaleString()}</span>}
               </div>
             </div>
@@ -80,7 +81,6 @@ export function GearScreen({ tiers, level, cash }: { tiers: GearTiers; level: nu
           </article>
         );
       })}
-      {toast}
-    </div>
+    </>
   );
 }

@@ -7,8 +7,7 @@ import {
   findRival,
 } from "@/server/catalog/fights";
 import { fighterPower, fightWinChance } from "@/server/engine/fight-math";
-import { getGearTiers } from "@/server/engine/gear";
-import { gearBonuses } from "@/server/engine/gear-math";
+import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { randomPercent } from "@/server/engine/heat";
 import { applyXp } from "@/server/engine/progression";
 
@@ -48,7 +47,7 @@ export async function fightRival(characterId: string, rivalKey: string) {
 
   const power = fighterPower(
     { strength: Number(character.strength), endurance: Number(character.endurance), level: Number(character.level) },
-    gearBonuses(await getGearTiers(characterId)),
+    await getPlayerBonuses(characterId),
   );
   const winChance = fightWinChance(power, rival.power);
   const won = randomPercent() < winChance;

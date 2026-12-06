@@ -6,7 +6,7 @@ import { createTestDb, insertCharacter, readCharacter } from "./support/test-db"
 
 describe("gear catalog", () => {
   it("has three tiers per slot with rising price, level and bonus", () => {
-    for (const slot of ["weapon", "armor", "vehicle"]) {
+    for (const slot of ["weapon", "armor"]) {
       const items = GEAR.filter((item) => item.slot === slot);
       expect(items.map((item) => item.tier)).toEqual([1, 2, 3]);
       for (let i = 1; i < items.length; i++) {
@@ -27,11 +27,11 @@ describe("gear catalog", () => {
 
 describe("gearBonuses", () => {
   it("is zero with nothing owned", () => {
-    expect(gearBonuses({})).toEqual({ attack: 0, defense: 0, jobSuccess: 0 });
+    expect(gearBonuses({})).toEqual({ attack: 0, defense: 0 });
   });
 
   it("reads the bonus of each owned tier", () => {
-    expect(gearBonuses({ weapon: 2, armor: 1, vehicle: 3 })).toEqual({ attack: 8, defense: 3, jobSuccess: 9 });
+    expect(gearBonuses({ weapon: 2, armor: 1 })).toEqual({ attack: 8, defense: 3 });
   });
 });
 
@@ -98,7 +98,7 @@ describe("buyGear (real SQL)", () => {
     const { sqlite } = createTestDb();
     insertCharacter(sqlite, { cash: 99999, level: 4 });
 
-    expect((await buyGear("c1", "vehicle", 2)).ok).toBe(false);
+    expect((await buyGear("c1", "weapon", 2)).ok).toBe(false);
     expect(readCharacter(sqlite).cash).toBe(99999);
   });
 

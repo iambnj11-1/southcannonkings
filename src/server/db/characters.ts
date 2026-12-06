@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { applyEnergyRegen } from "@/server/engine/energy";
+import { STARTER_CAR_CONDITION, STARTER_CAR_KEY } from "@/server/catalog/cars";
 
 interface CharacterDatabase {
   prepare(query: string): {
@@ -75,7 +76,13 @@ export async function createCharacter(input: {
     .prepare("INSERT INTO chop_shops (character_id) VALUES (?)")
     .bind(id);
 
-  const result = await database.batch([statement, chopShop]);
+  const starterCar = database
+    .prepare(
+      "INSERT INTO character_cars (id, character_id, model_key, condition, is_active, acquired_at) VALUES (?, ?, ?, ?, 1, ?)",
+    )
+    .bind(crypto.randomUUID(), id, STARTER_CAR_KEY, STARTER_CAR_CONDITION, now);
+
+  const result = await database.batch([statement, chopShop, starterCar]);
   const character = await getCharacter();
   return character
     ? { ok: true as const, character }

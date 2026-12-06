@@ -108,3 +108,16 @@ export const activityLogs = sqliteTable("activity_logs", {
   xpDelta: integer("xp_delta").notNull().default(0),
   createdAt: integer("created_at").notNull(),
 });
+
+export const characterCars = sqliteTable("character_cars", {
+  id: text("id").primaryKey(),
+  characterId: text("character_id").notNull().references(() => characters.id, { onDelete: "cascade" }),
+  modelKey: text("model_key").notNull(),
+  condition: integer("condition").notNull(),
+  engine: integer("engine").notNull().default(0),
+  tires: integer("tires").notNull().default(0),
+  paint: integer("paint").notNull().default(0),
+  armor: integer("armor").notNull().default(0),
+  isActive: integer("is_active").notNull().default(0),
+  acquiredAt: integer("acquired_at").notNull(),
+});

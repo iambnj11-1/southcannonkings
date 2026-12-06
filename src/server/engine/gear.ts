@@ -20,7 +20,8 @@ export async function getGearTiers(characterId: string): Promise<GearTiers> {
     .bind(characterId)
     .all<{ slot: GearSlot; tier: number }>();
   const tiers: GearTiers = {};
-  for (const row of results) tiers[row.slot] = Number(row.tier);
+  // Old Vehicle rows are ignored: cars live in the Whip now.
+  for (const row of results) if (row.slot === "weapon" || row.slot === "armor") tiers[row.slot] = Number(row.tier);
   return tiers;
 }
 

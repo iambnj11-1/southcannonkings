@@ -5,7 +5,6 @@ export type GearTiers = Partial<Record<GearSlot, number>>;
 export interface GearBonuses {
   attack: number;
   defense: number;
-  jobSuccess: number;
 }
 
 /** The bonus of the tier owned in each slot (owning a tier means it is equipped). */
@@ -14,7 +13,7 @@ export function gearBonuses(tiers: GearTiers): GearBonuses {
     const tier = tiers[slot];
     return tier ? findGear(slot, tier)?.bonus ?? 0 : 0;
   };
-  return { attack: bonus("weapon"), defense: bonus("armor"), jobSuccess: bonus("vehicle") };
+  return { attack: bonus("weapon"), defense: bonus("armor") };
 }
 
 export function checkGearPurchase(input: {

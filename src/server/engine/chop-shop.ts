@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { CHOP_ENERGY_COST, CHOP_VEHICLES, type ChopVehicle } from "@/server/catalog/chop-shop";
 import { applyXp } from "@/server/engine/progression";
 import { getBustArrestChance, randomPercent as randomHeatPercent } from "@/server/engine/heat";
+import { getPlayerBonuses } from "@/server/engine/bonuses";
 
 interface ChopDatabase {
   prepare(query: string): {
@@ -167,7 +168,7 @@ export async function claimChop(characterId: string, jobId: string, now = Date.n
   }
   const newHeat = Math.min(100, character.heat + heatGain);
   const arrested = outcome === "busted"
-    ? randomHeatPercent() < getBustArrestChance(newHeat, securityLevel)
+    ? randomHeatPercent() < Math.max(0, getBustArrestChance(newHeat, securityLevel) - (await getPlayerBonuses(characterId)).bustReduction)
     : false;
   const bustLoss = outcome === "busted" && !arrested
     ? Math.min(25, Math.floor(character.cash * 0.05))

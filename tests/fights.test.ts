@@ -15,11 +15,11 @@ function rollPercent(value: number) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("fight math", () => {
-  const none = { attack: 0, defense: 0, jobSuccess: 0 };
+  const none = { attack: 0, defense: 0 };
 
   it("doubles Strength, Endurance and Level, then adds gear", () => {
     expect(fighterPower({ strength: 5, endurance: 6, level: 5 }, none)).toBe(32);
-    expect(fighterPower({ strength: 5, endurance: 6, level: 5 }, { attack: 8, defense: 8, jobSuccess: 0 })).toBe(48);
+    expect(fighterPower({ strength: 5, endurance: 6, level: 5 }, { attack: 8, defense: 8 })).toBe(48);
   });
 
   it("is 50% when evenly matched", () => {
