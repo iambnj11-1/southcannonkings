@@ -63,21 +63,21 @@ describe("raid risk math", () => {
 describe("crew math", () => {
   it("counts only healthy OGs", () => {
     const crew = [
-      { key: "lil_dre", injuredUntil: null },
-      { key: "big_ro", injuredUntil: NOW + 1000 },
-      { key: "mama_tee", injuredUntil: NOW - 1 },
+      { key: "lil_dre", injuredUntil: null, rank: 1 },
+      { key: "big_ro", injuredUntil: NOW + 1000, rank: 1 },
+      { key: "mama_tee", injuredUntil: NOW - 1, rank: 1 },
     ];
     expect(crewBonuses(crew, NOW)).toEqual({ lookout: 4 + 8, muscle: 0 });
     expect(crewBonuses(crew, NOW + 2000)).toEqual({ lookout: 12, muscle: 10 });
   });
 
   it("treats an injury as over exactly when the time passes", () => {
-    expect(isHealthy({ key: "a", injuredUntil: NOW }, NOW)).toBe(true);
-    expect(isHealthy({ key: "a", injuredUntil: NOW + 1 }, NOW)).toBe(false);
+    expect(isHealthy({ key: "a", injuredUntil: NOW, rank: 1 }, NOW)).toBe(true);
+    expect(isHealthy({ key: "a", injuredUntil: NOW + 1, rank: 1 }, NOW)).toBe(false);
   });
 
   it("ignores an unknown OG key", () => {
-    expect(crewBonuses([{ key: "ghost", injuredUntil: null }], NOW)).toEqual({ lookout: 0, muscle: 0 });
+    expect(crewBonuses([{ key: "ghost", injuredUntil: null, rank: 1 }], NOW)).toEqual({ lookout: 0, muscle: 0 });
   });
 
   it("checks hiring: unknown, duplicate, level, room, cash", () => {
@@ -91,10 +91,10 @@ describe("crew math", () => {
   });
 
   it("checks healing: must be hurt and affordable", () => {
-    const hurt = { key: "lil_dre", injuredUntil: NOW + 5000 };
+    const hurt = { key: "lil_dre", injuredUntil: NOW + 5000, rank: 1 };
     expect(checkHeal({ og: dre, member: hurt, cash: 90, now: NOW })).toEqual({ ok: true, cost: 90 });
     expect(checkHeal({ og: dre, member: hurt, cash: 89, now: NOW }).ok).toBe(false);
-    expect(checkHeal({ og: dre, member: { key: "lil_dre", injuredUntil: null }, cash: 999, now: NOW }).ok).toBe(false);
+    expect(checkHeal({ og: dre, member: { key: "lil_dre", injuredUntil: null, rank: 1 }, cash: 999, now: NOW }).ok).toBe(false);
     expect(checkHeal({ og: dre, member: undefined, cash: 999, now: NOW }).ok).toBe(false);
   });
 });
@@ -108,7 +108,7 @@ describe("hiring (real SQL)", () => {
 
     expect(result).toMatchObject({ ok: true, name: "Lil' Dre", cost: 600 });
     expect(readCharacter(sqlite).cash).toBe(400);
-    expect(await getCrew("c1")).toEqual([{ key: "lil_dre", injuredUntil: null }]);
+    expect(await getCrew("c1")).toEqual([{ key: "lil_dre", injuredUntil: null, rank: 1 }]);
   });
 
   it("double click: only one hire and one charge", async () => {
@@ -196,7 +196,7 @@ describe("healing (real SQL)", () => {
 
     expect(result).toMatchObject({ ok: true, cost: 90 });
     expect(readCharacter(sqlite).cash).toBe(410);
-    expect(await getCrew("c1")).toEqual([{ key: "lil_dre", injuredUntil: null }]);
+    expect(await getCrew("c1")).toEqual([{ key: "lil_dre", injuredUntil: null, rank: 1 }]);
   });
 
   it("double click: healed once, charged once", async () => {

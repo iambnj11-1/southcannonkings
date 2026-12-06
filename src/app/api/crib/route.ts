@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCharacter } from "@/server/db/characters";
-import { healOg, hireOg } from "@/server/engine/crew";
+import { healOg, hireOg, trainOg } from "@/server/engine/crew";
 import { markReportsSeen } from "@/server/engine/raids";
 import { deposit, upgradeHome, upgradeSecurity, withdraw } from "@/server/engine/crib";
 
@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
     : body.action === "seen" ? await markReportsSeen(id)
     : body.action === "hire" ? await hireOg(id, String(body.og ?? ""))
     : body.action === "heal" ? await healOg(id, String(body.og ?? ""))
+    : body.action === "train" ? await trainOg(id, String(body.og ?? ""))
     : { ok: false as const, reason: "Unknown action." };
   return NextResponse.json(result, { status: result.ok ? 200 : 409 });
 }

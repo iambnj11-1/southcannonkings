@@ -136,6 +136,7 @@ export const characterOgs = sqliteTable(
     characterId: text("character_id").notNull().references(() => characters.id, { onDelete: "cascade" }),
     ogKey: text("og_key").notNull(),
     injuredUntil: integer("injured_until"),
+    ogRank: integer("og_rank").notNull().default(1),
     hiredAt: integer("hired_at").notNull(),
   },
   (table) => [uniqueIndex("character_og_unique").on(table.characterId, table.ogKey)],

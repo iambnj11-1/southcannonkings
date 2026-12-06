@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { OGS, healCost } from "@/server/catalog/ogs";
+import { MAX_OG_RANK, OGS, healCost, rankPower, trainCost } from "@/server/catalog/ogs";
 import { isHealthy, type CrewMember } from "@/server/engine/crib-math";
 
 export interface RiskSummary {
@@ -81,7 +81,10 @@ export function CrewPanel({
         const locked = !member && level < og.minLevel;
         const hurt = member && !isHealthy(member, now);
         const cost = hurt ? healCost(og) : og.price;
-        const effect = og.role === "lookout" ? `-${og.power} raid chance` : `+${og.power} Defense`;
+        const rank = member?.rank ?? 1;
+        const power = rankPower(og, rank);
+        const effect = og.role === "lookout" ? `-${power} raid chance` : `+${power} Defense`;
+        const nextCost = member && rank < MAX_OG_RANK ? trainCost(og, rank + 1) : null;
         return (
           <article className={locked ? "row-card dim" : "row-card"} key={og.key}>
             <div>
@@ -89,6 +92,7 @@ export function CrewPanel({
               <div className="chips">
                 <span className="role">{og.role === "lookout" ? "Lookout" : "Muscle"}</span>
                 <span><b>{effect}</b></span>
+                {member && <span>Rank {rank}/{MAX_OG_RANK}</span>}
                 {hurt && member?.injuredUntil && <span className="heat">Hurt {countdown(member.injuredUntil, now)}</span>}
               </div>
             </div>
@@ -102,8 +106,17 @@ export function CrewPanel({
                 >
                   Heal ${cost.toLocaleString()}
                 </button>
+              ) : nextCost !== null ? (
+                <button
+                  className="primary-button compact"
+                  type="button"
+                  disabled={busy || cash < nextCost}
+                  onClick={() => act({ action: "train", og: og.key }, (result) => `${result.name} is now rank ${result.rank}.`)}
+                >
+                  Train ${nextCost.toLocaleString()}
+                </button>
               ) : (
-                <button className="secondary-button compact" type="button" disabled>Active</button>
+                <button className="secondary-button compact" type="button" disabled>Max rank</button>
               )
             ) : (
               <button

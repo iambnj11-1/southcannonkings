@@ -6,10 +6,13 @@ import { FIGHT_ENERGY_COST, FIGHT_MIN_HEALTH, RIVALS } from "@/server/catalog/fi
 import { useToast } from "@/components/shared/useToast";
 
 export function FightScreen({
+  crewNote = null,
   odds,
   level,
   health,
 }: {
+  /** What your muscle adds to the odds, or null when they add nothing. */
+  crewNote?: string | null;
   /** Win chance per rival key, worked out on the server from stats and gear. */
   odds: Record<string, number>;
   level: number;
@@ -45,6 +48,7 @@ export function FightScreen({
         <h1>Fight</h1>
         <p className="eyebrow">{hurt ? "Too hurt · rest first" : `${FIGHT_ENERGY_COST} Energy each`}</p>
       </div>
+      {crewNote && <p className="screen-note">{crewNote}</p>}
 
       {RIVALS.map((rival) => {
         const locked = level < rival.minLevel;

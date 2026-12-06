@@ -23,5 +23,29 @@ export const OG_INJURY_MS = 30 * 60 * 1000;
 /** Paying to heal an OG right away costs this share of their hire price. */
 export const OG_HEAL_COST_SHARE = 0.15;
 
+export const MAX_OG_RANK = 3;
+
+/**
+ * Training. `powerPercent` scales the OG's base power; `costShare` is the percent of the hire price
+ * paid to reach that rank. Rank 1 is what you get when you hire.
+ */
+export const OG_RANKS = [
+  { rank: 1, powerPercent: 100, costShare: 0 },
+  { rank: 2, powerPercent: 125, costShare: 100 },
+  { rank: 3, powerPercent: 150, costShare: 250 },
+] as const;
+
 export const findOg = (key: string) => OGS.find((og) => og.key === key);
+
+/** The OG's power at a rank, in whole points. */
+export const rankPower = (og: Og, rank: number) => {
+  const step = OG_RANKS.find((entry) => entry.rank === Math.min(MAX_OG_RANK, Math.max(1, rank))) ?? OG_RANKS[0];
+  return Math.floor((og.power * step.powerPercent) / 100);
+};
+
+/** Cost to move an OG up to `rank` (null at or past the top). */
+export const trainCost = (og: Og, rank: number) => {
+  const step = OG_RANKS.find((entry) => entry.rank === rank);
+  return step && rank > 1 ? Math.round((og.price * step.costShare) / 100) : null;
+};
 export const healCost = (og: Og) => Math.round(og.price * OG_HEAL_COST_SHARE);

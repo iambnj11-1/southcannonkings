@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { findOg, healCost } from "@/server/catalog/ogs";
 import { getCrib } from "@/server/engine/crib";
-import { checkHeal, checkHire, crewSlots, type CrewMember } from "@/server/engine/crib-math";
+import { checkHeal, checkHire, checkTrain, crewSlots, type CrewMember } from "@/server/engine/crib-math";
 
 interface CrewDatabase {
   prepare(query: string): {
@@ -18,10 +18,14 @@ type Changes = { meta: { changes: number } };
 
 export async function getCrew(characterId: string): Promise<CrewMember[]> {
   const { results } = await db()
-    .prepare("SELECT og_key, injured_until FROM character_ogs WHERE character_id = ? ORDER BY hired_at ASC")
+    .prepare("SELECT og_key, injured_until, og_rank FROM character_ogs WHERE character_id = ? ORDER BY hired_at ASC")
     .bind(characterId)
-    .all<{ og_key: string; injured_until: number | null }>();
-  return results.map((row) => ({ key: row.og_key, injuredUntil: row.injured_until === null ? null : Number(row.injured_until) }));
+    .all<{ og_key: string; injured_until: number | null; og_rank: number }>();
+  return results.map((row) => ({
+    key: row.og_key,
+    injuredUntil: row.injured_until === null ? null : Number(row.injured_until),
+    rank: Number(row.og_rank ?? 1),
+  }));
 }
 
 async function readCharacter(characterId: string) {
@@ -123,4 +127,47 @@ export async function healOg(characterId: string, key: string, now = Date.now())
   const result = await database.batch<Changes>([mark, charge, log, clear]);
   if (result[0]?.meta.changes !== 1) return { ok: false as const, reason: `${og.name} isn't hurt any more, or you can't afford it.` };
   return { ok: true as const, name: og.name, cost };
+}
+
+/**
+ * Trains an OG up one rank. Step 1 sets the OG's rank to a negative marker (minus the new rank), but
+ * only if the OG is still at the rank we read, healthy, and cash covers the price. Every later step
+ * only applies while that marker is there, and the last step turns it into the real rank. A batch is
+ * one transaction, so the marker exists only if step 1 matched in this very batch: a second click
+ * (or a stale one) matches nothing in step 1, so nothing is charged or logged.
+ */
+export async function trainOg(characterId: string, key: string, now = Date.now()) {
+  const database = db();
+  const og = findOg(key);
+  const character = await readCharacter(characterId);
+  if (!character) return { ok: false as const, reason: "Character not found." };
+  const member = (await getCrew(characterId)).find((entry) => entry.key === key);
+  const check = checkTrain({ og, member, cash: Number(character.cash), now });
+  if (!check.ok || !og || !member) return { ok: false as const, reason: check.ok ? "That OG isn't on your crew." : check.reason };
+
+  const toRank = member.rank + 1;
+  const marked = "EXISTS (SELECT 1 FROM character_ogs WHERE character_id = ? AND og_key = ? AND og_rank = ?)";
+  const mark = database
+    .prepare(
+      `UPDATE character_ogs SET og_rank = ?
+       WHERE character_id = ? AND og_key = ? AND og_rank = ?
+         AND (injured_until IS NULL OR injured_until <= ?)
+         AND (SELECT cash FROM characters WHERE id = ?) >= ?`,
+    )
+    .bind(-toRank, characterId, og.key, member.rank, now, characterId, check.cost);
+  const charge = database
+    .prepare(`UPDATE characters SET cash = cash - ? WHERE id = ? AND cash >= ? AND ${marked}`)
+    .bind(check.cost, characterId, check.cost, characterId, og.key, -toRank);
+  const log = database
+    .prepare(
+      `INSERT INTO activity_logs (id, character_id, category, summary, cash_delta, xp_delta, created_at)
+       SELECT ?, ?, 'crew', ?, ?, 0, ? WHERE ${marked}`,
+    )
+    .bind(crypto.randomUUID(), characterId, `Trained ${og.name} to rank ${toRank}.`, -check.cost, now, characterId, og.key, -toRank);
+  const finish = database
+    .prepare("UPDATE character_ogs SET og_rank = ? WHERE character_id = ? AND og_key = ? AND og_rank = ?")
+    .bind(toRank, characterId, og.key, -toRank);
+  const result = await database.batch<Changes>([mark, charge, log, finish]);
+  if (result[0]?.meta.changes !== 1) return { ok: false as const, reason: `${og.name} was just trained, or you can't afford it.` };
+  return { ok: true as const, name: og.name, rank: toRank, cost: check.cost };
 }

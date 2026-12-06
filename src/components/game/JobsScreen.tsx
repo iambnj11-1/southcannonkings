@@ -8,10 +8,13 @@ import { useToast } from "@/components/shared/useToast";
 type Tab = "street" | "chop";
 
 export function JobsScreen({
+  crewNote = null,
   initialTab = "street",
   jobOdds,
   level,
 }: {
+  /** What your lookouts take off job Heat, or null when they take nothing. */
+  crewNote?: string | null;
   initialTab?: Tab;
   /** Success chance per street job, from the server. */
   jobOdds: Record<string, number>;
@@ -26,6 +29,7 @@ export function JobsScreen({
         <h1>Jobs</h1>
         <p className="eyebrow">South Cannon</p>
       </div>
+      {crewNote && tab === "street" && <p className="screen-note">{crewNote}</p>}
       <div className="seg" role="tablist" aria-label="Job types">
         <button type="button" role="tab" aria-selected={tab === "street"} onClick={() => setTab("street")}>Street</button>
         <button type="button" role="tab" aria-selected={tab === "chop"} onClick={() => setTab("chop")}>Chop Shop</button>

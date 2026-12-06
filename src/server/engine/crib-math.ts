@@ -1,4 +1,4 @@
-import { findOg, healCost, type Og } from "@/server/catalog/ogs";
+import { MAX_OG_RANK, findOg, healCost, rankPower, trainCost, type Og } from "@/server/catalog/ogs";
 import { BAD_LOSS_PERCENT, BAD_MARGIN, HIT_LOSS_PERCENT, MAX_LOSS_PERCENT, RAID_SWING, type RaidOutcome } from "@/server/catalog/raids";
 import { CRIB_LEVELS, DEPOSIT_FEE_RATE, SECURITY_LEVELS, findCribLevel, findSecurityLevel } from "@/server/catalog/crib";
 
@@ -59,6 +59,8 @@ export function checkSecurityUpgrade(input: { crib: CribState; level: number; ca
 export interface CrewMember {
   key: string;
   injuredUntil: number | null;
+  /** Training level, 1 to 3. */
+  rank: number;
 }
 
 export const isHealthy = (member: CrewMember, now: number) => member.injuredUntil === null || member.injuredUntil <= now;
@@ -70,10 +72,33 @@ export function crewBonuses(crew: CrewMember[], now: number) {
   for (const member of crew) {
     const og = findOg(member.key);
     if (!og || !isHealthy(member, now)) continue;
-    if (og.role === "lookout") lookout += og.power;
-    else muscle += og.power;
+    const power = rankPower(og, member.rank);
+    if (og.role === "lookout") lookout += power;
+    else muscle += power;
   }
   return { lookout, muscle };
+}
+
+/** Most Heat the crew can take off a single job, and most Fight power they can add. */
+export const CREW_HEAT_CUT_CAP = 2;
+export const CREW_FIGHT_POWER_CAP = 4;
+
+/**
+ * What the crew does every day, outside raids. Each healthy lookout takes 1 Heat off every street
+ * job; healthy muscle adds 1 Fight power per 10 muscle points. Both are capped so the crew can
+ * never trivialise jobs or fights.
+ */
+export function crewDaily(crew: CrewMember[], now: number) {
+  let lookouts = 0;
+  for (const member of crew) {
+    const og = findOg(member.key);
+    if (og?.role === "lookout" && isHealthy(member, now)) lookouts += 1;
+  }
+  const { muscle } = crewBonuses(crew, now);
+  return {
+    heatCut: Math.min(CREW_HEAT_CUT_CAP, lookouts),
+    fightPower: Math.min(CREW_FIGHT_POWER_CAP, Math.floor(muscle / 10)),
+  };
 }
 
 /** Chance (percent per window) that a raid is attempted, kept to 0–35. */
@@ -109,6 +134,17 @@ export function checkHeal(input: { og?: Og; member?: CrewMember; cash: number; n
   if (!og || !member) return { ok: false, reason: "That OG isn't on your crew." };
   if (isHealthy(member, now)) return { ok: false, reason: `${og.name} isn't hurt.` };
   const cost = healCost(og);
+  if (cash < cost) return { ok: false, reason: "Not enough cash." };
+  return { ok: true, cost };
+}
+
+export function checkTrain(input: { og?: Og; member?: CrewMember; cash: number; now: number }): CrewCheck {
+  const { og, member, cash, now } = input;
+  if (!og || !member) return { ok: false, reason: "That OG isn't on your crew." };
+  if (member.rank >= MAX_OG_RANK) return { ok: false, reason: `${og.name} is already fully trained.` };
+  if (!isHealthy(member, now)) return { ok: false, reason: `${og.name} is hurt. Heal him first.` };
+  const cost = trainCost(og, member.rank + 1);
+  if (cost === null) return { ok: false, reason: `${og.name} is already fully trained.` };
   if (cash < cost) return { ok: false, reason: "Not enough cash." };
   return { ok: true, cost };
 }

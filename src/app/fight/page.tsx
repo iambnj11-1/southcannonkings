@@ -10,19 +10,20 @@ export default async function FightPage() {
   const character = await getCharacter();
   if (!character) redirect("/create");
 
+  const bonuses = await getPlayerBonuses(String(character.id));
   const power = fighterPower(
     {
       strength: Number(character.strength),
       endurance: Number(character.endurance),
       level: Number(character.level),
     },
-    await getPlayerBonuses(String(character.id)),
+    bonuses,
   );
   const odds = Object.fromEntries(RIVALS.map((rival) => [rival.key, fightWinChance(power, rival.power)]));
 
   return (
     <GameShell character={character}>
-      <FightScreen odds={odds} level={Number(character.level)} health={Number(character.health)} />
+      <FightScreen crewNote={bonuses.crewFightPower > 0 ? `Crew: +${bonuses.crewFightPower * 2}% win chance` : null} odds={odds} level={Number(character.level)} health={Number(character.health)} />
     </GameShell>
   );
 }
