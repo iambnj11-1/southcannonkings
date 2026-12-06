@@ -121,3 +121,9 @@ export const characterCars = sqliteTable("character_cars", {
   isActive: integer("is_active").notNull().default(0),
   acquiredAt: integer("acquired_at").notNull(),
 });
+
+export const cribs = sqliteTable("cribs", {
+  characterId: text("character_id").primaryKey().references(() => characters.id, { onDelete: "cascade" }),
+  level: integer("level").notNull().default(1),
+  security: integer("security").notNull().default(0),
+});

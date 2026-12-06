@@ -17,6 +17,7 @@ export function InventoryScreen({
   cash,
   energy,
   stealOdds,
+  garage,
   summary,
 }: {
   tiers: GearTiers;
@@ -26,6 +27,7 @@ export function InventoryScreen({
   cash: number;
   energy: number;
   stealOdds: number;
+  garage: number;
   summary: string;
 }) {
   const [tab, setTab] = useState<Tab>("gear");
@@ -47,7 +49,7 @@ export function InventoryScreen({
       </div>
 
       {tab === "gear" && <GearPanel tiers={tiers} level={level} cash={cash} show={show} />}
-      {tab === "whip" && <WhipPanel cars={cars} cash={cash} energy={energy} stealOdds={stealOdds} show={show} />}
+      {tab === "whip" && <WhipPanel cars={cars} cash={cash} energy={energy} stealOdds={stealOdds} garage={garage} show={show} />}
       {tab === "items" &&
         (items.length === 0 ? (
           <p className="screen-note">Nothing in your pockets yet. Parts drop from some jobs and Chop Shop runs.</p>

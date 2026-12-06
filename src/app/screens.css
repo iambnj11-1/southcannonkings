@@ -133,6 +133,15 @@ button.slot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px
 .tune:disabled { opacity: .5; cursor: default; }
 .count { color: var(--gold); font-weight: 800; }
 
+/* ---------- Crib ---------- */
+.card .right { text-align: right; }
+.bank-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.amount {
+  min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px;
+  color: var(--paper); background: #0d0f12; border: 1px solid var(--line);
+}
+.amount:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 84px; z-index: 40; transform: translateX(-50%);

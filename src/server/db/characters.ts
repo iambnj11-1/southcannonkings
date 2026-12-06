@@ -82,7 +82,9 @@ export async function createCharacter(input: {
     )
     .bind(crypto.randomUUID(), id, STARTER_CAR_KEY, STARTER_CAR_CONDITION, now);
 
-  const result = await database.batch([statement, chopShop, starterCar]);
+  const crib = database.prepare("INSERT INTO cribs (character_id) VALUES (?)").bind(id);
+
+  const result = await database.batch([statement, chopShop, starterCar, crib]);
   const character = await getCharacter();
   return character
     ? { ok: true as const, character }

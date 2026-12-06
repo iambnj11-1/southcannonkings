@@ -34,8 +34,6 @@ export const TUNE_COST_SHARES = [0.15, 0.3, 0.45];
 /** Share of tuning money you get back when you sell. */
 export const TUNE_REFUND_SHARE = 0.5;
 
-export const GARAGE_SIZE = 3;
-
 export const STEAL_ENERGY_COST = 12;
 export const STEAL_HEAT_ON_SUCCESS = 4;
 export const STEAL_HEAT_ON_FAIL = 8;

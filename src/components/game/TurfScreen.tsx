@@ -4,20 +4,27 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MAX_PROPERTY_LEVEL, PROPERTIES, findProperty } from "@/server/catalog/properties";
 import { calculatePassiveIncome, hourlyIncome, upgradeCost, type OwnedProperty } from "@/server/engine/turf-math";
+import { CribPanel } from "@/components/game/CribPanel";
 import { useToast } from "@/components/shared/useToast";
+import type { CribState } from "@/server/engine/crib-math";
 
 export function TurfScreen({
   owned,
   level,
   cash,
+  bank,
+  crib,
   syncedAt,
 }: {
   owned: Record<string, OwnedProperty>;
   level: number;
   cash: number;
+  bank: number;
+  crib: CribState;
   syncedAt: number;
 }) {
   const router = useRouter();
+  const [tab, setTab] = useState<"income" | "crib">("income");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const { toast, show } = useToast();
@@ -55,9 +62,21 @@ export function TurfScreen({
     <div className="screen">
       <div className="screen-title">
         <h1>Turf</h1>
-        <p className="eyebrow">${perHour.toLocaleString()} / hr</p>
+        <p className="eyebrow">{tab === "income" ? `$${perHour.toLocaleString()} / hr` : "Your home"}</p>
       </div>
 
+      <div className="seg" role="tablist" aria-label="Turf">
+        {([["income", "Income"], ["crib", "Crib"]] as const).map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "crib" && <CribPanel crib={crib} cash={cash} bank={bank} level={level} show={show} />}
+
+      {tab === "income" && (
+      <>
       <article className="card accent card-row">
         <div>
           <p className="eyebrow">Ready to collect</p>
@@ -96,6 +115,8 @@ export function TurfScreen({
           </article>
         );
       })}
+      </>
+      )}
       {toast}
     </div>
   );

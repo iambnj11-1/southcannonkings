@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers";
 import {
-  GARAGE_SIZE,
   STEAL_ENERGY_COST,
   STEAL_HEAT_ON_FAIL,
   STEAL_HEAT_ON_SUCCESS,
@@ -11,6 +10,8 @@ import {
   type TunePart,
 } from "@/server/catalog/cars";
 import { carBonuses, checkSell, checkTune, pickCarModel, stealChance, type Car } from "@/server/engine/car-math";
+import { getCrib } from "@/server/engine/crib";
+import { garageSize } from "@/server/engine/crib-math";
 import { randomPercent } from "@/server/engine/heat";
 import { applyXp } from "@/server/engine/progression";
 
@@ -167,7 +168,8 @@ export async function stealCar(characterId: string) {
   }
   if (Number(character.energy) < STEAL_ENERGY_COST) return { ok: false as const, reason: "Not enough Energy." };
   const cars = await getCars(characterId);
-  if (cars.length >= GARAGE_SIZE) return { ok: false as const, reason: "Your garage is full. Sell a car first." };
+  const spots = garageSize((await getCrib(characterId)).level);
+  if (cars.length >= spots) return { ok: false as const, reason: "Your garage is full. Sell a car first." };
 
   const chance = stealChance(Number(character.dexterity), Number(character.street_smarts), Number(character.heat));
   const succeeded = randomPercent() < chance;
@@ -199,7 +201,7 @@ export async function stealCar(characterId: string) {
              CASE WHEN EXISTS (SELECT 1 FROM character_cars WHERE character_id = ? AND is_active = 1) THEN 0 ELSE 1 END, ?
            WHERE (SELECT COUNT(*) FROM character_cars WHERE character_id = ?) < ?`,
         )
-        .bind(crypto.randomUUID(), characterId, model.key, condition, characterId, now, characterId, GARAGE_SIZE),
+        .bind(crypto.randomUUID(), characterId, model.key, condition, characterId, now, characterId, spots),
     );
   }
   const result = await database.batch<Changes>(statements);

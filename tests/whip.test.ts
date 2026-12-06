@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CARS, GARAGE_SIZE, STEAL_ENERGY_COST, findCar } from "@/server/catalog/cars";
+import { garageSize } from "@/server/engine/crib-math";
+import { CARS, STEAL_ENERGY_COST, findCar } from "@/server/catalog/cars";
 import { carBonuses, checkSell, checkTune, pickCarModel, saleValue, stealChance, tuneCost, tuningSpent, type Car } from "@/server/engine/car-math";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { driveCar, getCars, sellCar, stealCar, tuneCar } from "@/server/engine/garage";
@@ -226,7 +227,7 @@ describe("stealCar (real SQL)", () => {
   it("refuses when the garage is full, without spending Energy", async () => {
     const { sqlite } = createTestDb();
     insertCharacter(sqlite, { energy: 50 });
-    for (let i = 0; i < GARAGE_SIZE; i++) addCar(sqlite, `k${i}`, delta.key, i === 0 ? 1 : 0, {}, i + 1);
+    for (let i = 0; i < garageSize(1); i++) addCar(sqlite, `k${i}`, delta.key, i === 0 ? 1 : 0, {}, i + 1);
 
     expect((await stealCar("c1")).ok).toBe(false);
     expect(readCharacter(sqlite).energy).toBe(50);

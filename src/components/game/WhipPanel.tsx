@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { GARAGE_SIZE, MAX_TUNE_LEVEL, STEAL_ENERGY_COST, TUNE_PARTS, findCar } from "@/server/catalog/cars";
+import { MAX_TUNE_LEVEL, STEAL_ENERGY_COST, TUNE_PARTS, findCar } from "@/server/catalog/cars";
 import { carBonuses, saleValue, tuneCost, type Car } from "@/server/engine/car-math";
 
 export function WhipPanel({
@@ -10,12 +10,14 @@ export function WhipPanel({
   cash,
   energy,
   stealOdds,
+  garage,
   show,
 }: {
   cars: Car[];
   cash: number;
   energy: number;
   stealOdds: number;
+  garage: number;
   show: (text: string) => void;
 }) {
   const router = useRouter();
@@ -24,7 +26,7 @@ export function WhipPanel({
   const selected = cars.find((car) => car.id === selectedId) ?? cars[0];
   const model = selected ? findCar(selected.modelKey) : undefined;
   const bonuses = carBonuses(selected, model);
-  const full = cars.length >= GARAGE_SIZE;
+  const full = cars.length >= garage;
 
   async function act(body: Record<string, unknown>, success: (result: Record<string, any>) => string) {
     setBusy(true);
@@ -42,7 +44,7 @@ export function WhipPanel({
   return (
     <>
       <div className="slot-row" role="tablist" aria-label="Garage">
-        {Array.from({ length: GARAGE_SIZE }, (_, index) => {
+        {Array.from({ length: garage }, (_, index) => {
           const car = cars[index];
           const info = car ? findCar(car.modelKey) : undefined;
           return (
