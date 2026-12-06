@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { PROPERTY_INCOME_PER_HOUR } from "@/server/catalog/properties";
+import { calculatePassiveIncome } from "@/server/engine/turf-math";
 
 interface PassiveDatabase {
   prepare(query: string): {
@@ -12,17 +13,7 @@ interface PassiveDatabase {
   batch<T = unknown>(statements: unknown[]): Promise<T[]>;
 }
 
-export function calculatePassiveIncome(
-  quantity: number,
-  upgradeLevel: number,
-  hourlyIncome: number,
-  lastSyncedAt: number,
-  now: number,
-) {
-  if (quantity <= 0 || now <= lastSyncedAt) return 0;
-  const elapsedHours = (now - lastSyncedAt) / (60 * 60 * 1000);
-  return Math.floor(elapsedHours * quantity * hourlyIncome * (1 + (upgradeLevel - 1) * 0.2));
-}
+export { calculatePassiveIncome };
 
 export async function syncPassiveIncome(characterId: string, now = Date.now()) {
   const database = (env as unknown as { DB: PassiveDatabase }).DB;

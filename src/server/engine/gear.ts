@@ -48,9 +48,10 @@ export async function buyGear(characterId: string, slot: string, tier: number) {
   // rolls back, and nothing is charged. The grant and charge both require the cash.
   const log = database
     .prepare(
-      "INSERT INTO activity_logs (id, character_id, category, summary, cash_delta, xp_delta, created_at) VALUES (?, ?, 'gear', ?, ?, 0, ?)",
+      `INSERT INTO activity_logs (id, character_id, category, summary, cash_delta, xp_delta, created_at)
+       SELECT ?, ?, 'gear', ?, ?, 0, ? WHERE (SELECT cash FROM characters WHERE id = ?) >= ?`,
     )
-    .bind(`gear:${characterId}:${item.slot}:${item.tier}`, characterId, `Bought ${item.name}.`, -item.price, now);
+    .bind(`gear:${characterId}:${item.slot}:${item.tier}`, characterId, `Bought ${item.name}.`, -item.price, now, characterId, item.price);
   const grant = database
     .prepare(
       `INSERT INTO character_gear (character_id, slot, tier)
@@ -63,7 +64,7 @@ export async function buyGear(characterId: string, slot: string, tier: number) {
     .bind(item.price, characterId, item.price);
   try {
     const result = await database.batch<{ meta: { changes: number } }>([log, grant, charge]);
-    if (result[1]?.meta.changes !== 1 || result[2]?.meta.changes !== 1) {
+    if (result[0]?.meta.changes !== 1 || result[1]?.meta.changes !== 1 || result[2]?.meta.changes !== 1) {
       return { ok: false as const, reason: "Not enough cash." };
     }
   } catch {

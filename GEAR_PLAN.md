@@ -62,3 +62,10 @@ Follows `game-standards.md`: sinks match faucets, integer math, server authority
 - **Purchases are atomic:** a fixed log id per character/slot/tier makes a double click or race roll the whole batch back, so nobody is charged twice.
 - **Not built yet:** the Gym screen.
 - **Tests:** `npm test` runs the game math and the real SQL against an in-memory SQLite built from `migrations/`.
+
+## Turf decisions
+
+- **Properties:** Cannon Car Wash ($2,400, Lv 5, $35/hr) and Velvet Lounge Front ($5,500, Lv 8, $120/hr). One of each.
+- **Upgrades:** up to level 4. Each level adds 20% of base income; level N costs 25% of the price × (N − 1).
+- **Manual collect:** income builds up on the Turf screen and is banked when you press Collect. The old automatic payout on visiting Home was removed so Collect means something. There is no cap on how much can build up while you are away.
+- **Safe timing:** buying or upgrading first pays out what is owed at the old rate, so a new property never earns for time before it was bought.

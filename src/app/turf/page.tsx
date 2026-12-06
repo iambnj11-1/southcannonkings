@@ -1,18 +1,20 @@
 import { redirect } from "next/navigation";
 import { getCharacter } from "@/server/db/characters";
+import { getOwnedProperties } from "@/server/engine/turf";
 import { GameShell } from "@/components/game/GameShell";
-import { ComingSoonScreen } from "@/components/game/ComingSoonScreen";
+import { TurfScreen } from "@/components/game/TurfScreen";
 
 export default async function TurfPage() {
   const character = await getCharacter();
   if (!character) redirect("/create");
+  const owned = await getOwnedProperties(String(character.id));
   return (
     <GameShell character={character}>
-      <ComingSoonScreen
-        title="Turf"
-        eyebrow="Empire"
-        headline="Own the block"
-        body="Buy properties that pay you while you're away, then upgrade them. Collect your income from here."
+      <TurfScreen
+        owned={owned}
+        level={Number(character.level)}
+        cash={Number(character.cash)}
+        syncedAt={Number(character.last_synced_at)}
       />
     </GameShell>
   );
