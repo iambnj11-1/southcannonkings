@@ -11,12 +11,15 @@ export function CribPanel({
   bank,
   level,
   show,
+  only,
 }: {
   crib: CribState;
   cash: number;
   bank: number;
   level: number;
   show: (text: string) => void;
+  /** Show just one part: the bank, the home upgrade or the security upgrade. Leave out for all three. */
+  only?: "bank" | "home" | "security";
 }) {
   const router = useRouter();
   const [amount, setAmount] = useState("");
@@ -45,6 +48,7 @@ export function CribPanel({
 
   return (
     <>
+      {(!only || only === "bank") && (
       <article className="card accent">
         <div className="card-row">
           <div>
@@ -84,7 +88,9 @@ export function CribPanel({
         </div>
         <p>Deposit fee {Math.round(DEPOSIT_FEE_RATE * 100)}%. Withdrawing is free.</p>
       </article>
+      )}
 
+      {(!only || only === "home") && (
       <article className="row-card">
         <div>
           <h3>{home.name}</h3>
@@ -103,7 +109,9 @@ export function CribPanel({
           {!nextHome ? "Maxed" : level < nextHome.minLevel ? `Lv ${nextHome.minLevel}` : `$${nextHome.price.toLocaleString()}`}
         </button>
       </article>
+      )}
 
+      {(!only || only === "security") && (
       <article className="row-card">
         <div>
           <h3>{security ? security.name : "No security"}</h3>
@@ -121,7 +129,8 @@ export function CribPanel({
           {!nextSecurity ? "Maxed" : level < nextSecurity.minLevel ? `Lv ${nextSecurity.minLevel}` : `$${nextSecurity.price.toLocaleString()}`}
         </button>
       </article>
-      <p className="screen-note">Raids are coming. Security adds to your Defense.</p>
+      )}
+      {(!only || only === "security") && <p className="screen-note">Raids are coming. Security adds to your Defense.</p>}
     </>
   );
 }

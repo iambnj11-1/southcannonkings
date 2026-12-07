@@ -203,11 +203,10 @@ describe("hub layout", () => {
 
   it("sends every link to a tab that exists", () => {
     const tab = (href: string) => new URL(href, "http://x").searchParams.get("tab");
-    expect(TURF_TABS).toContain(tab(HUB_LINKS.crib));
     expect(TURF_TABS).toContain(tab(HUB_LINKS.squad));
     expect(TURF_TABS).toContain(tab(HUB_LINKS.raids));
     expect(INVENTORY_TABS).toContain(tab(HUB_LINKS.garage));
-    expect(HUB_LINKS.crib.startsWith("/turf")).toBe(true);
+    expect(HUB_LINKS.crib).toBe("/crib");
     expect(HUB_LINKS.garage.startsWith("/inventory")).toBe(true);
     expect(HUB_LINKS.corner).toBe("/cannon-corner");
     expect(HUB_LINKS.safeHouse).toBe("/safe-house");
@@ -228,18 +227,16 @@ describe("room tabs", () => {
       const url = new URL(entry.href, "http://x");
       if (url.pathname === "/turf") expect(TURF_TABS).toContain(tab(entry.href));
       else if (url.pathname === "/inventory") expect(INVENTORY_TABS).toContain(tab(entry.href));
-      else expect(entry.href).toBe("/cannon-corner");
+      else expect(["/crib", "/cannon-corner"]).toContain(entry.href);
     }
   });
 
   it("lands each room tab on the view that shows that room", () => {
-    expect(roomForTurfTab(pickTab(new URL(HUB_LINKS.crib, "http://x").searchParams.get("tab"), TURF_TABS, "income"))).toBe("crib");
     expect(roomForTurfTab(pickTab(new URL(HUB_LINKS.squad, "http://x").searchParams.get("tab"), TURF_TABS, "income"))).toBe("squad");
     expect(roomForInventoryTab(pickTab(new URL(HUB_LINKS.garage, "http://x").searchParams.get("tab"), INVENTORY_TABS, "gear"))).toBe("garage");
   });
 
   it("marks only room views as a room, not Income, Gear or Items", () => {
-    expect(roomForTurfTab("crib")).toBe("crib");
     expect(roomForTurfTab("crew")).toBe("squad");
     expect(roomForTurfTab("income")).toBeNull();
     expect(roomForInventoryTab("whip")).toBe("garage");
@@ -250,7 +247,8 @@ describe("room tabs", () => {
 
 describe("pickTab", () => {
   it("accepts a known tab and falls back for anything else", () => {
-    expect(pickTab("crib", TURF_TABS, "income")).toBe("crib");
+    expect(pickTab("crew", TURF_TABS, "income")).toBe("crew");
+    expect(pickTab("crib", TURF_TABS, "income")).toBe("income");
     expect(pickTab("whip", INVENTORY_TABS, "gear")).toBe("whip");
     expect(pickTab("nope", TURF_TABS, "income")).toBe("income");
     expect(pickTab(undefined, TURF_TABS, "income")).toBe("income");

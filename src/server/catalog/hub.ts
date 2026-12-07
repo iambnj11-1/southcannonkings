@@ -38,7 +38,7 @@ export const HUB_LOCKED: HubRect[] = [
 
 /** Where each tab and room opens. A tab is a link, so the tabs here and the room clicks always agree. */
 export const HUB_LINKS = {
-  crib: "/turf?tab=crib",
+  crib: "/crib",
   squad: "/turf?tab=crew",
   garage: "/inventory?tab=whip",
   raids: "/turf?tab=crew",
@@ -47,7 +47,7 @@ export const HUB_LINKS = {
   chopShop: "/chop-shop",
 } as const;
 
-export const TURF_TABS = ["income", "crib", "crew"] as const;
+export const TURF_TABS = ["income", "crew"] as const;
 export type TurfTab = (typeof TURF_TABS)[number];
 export const INVENTORY_TABS = ["gear", "whip", "items"] as const;
 export type InventoryTab = (typeof INVENTORY_TABS)[number];
@@ -64,7 +64,7 @@ export const HUB_TABS: readonly { key: HubTabKey; label: string; href: string }[
 
 /** Which room a Turf tab shows. Income is the Turf screen itself, not a room. */
 export function roomForTurfTab(tab: TurfTab): HubTabKey | null {
-  return tab === "crib" ? "crib" : tab === "crew" ? "squad" : null;
+  return tab === "crew" ? "squad" : null;
 }
 
 /** Which room an Inventory tab shows. Gear and Items are not rooms. */

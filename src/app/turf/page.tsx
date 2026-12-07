@@ -5,15 +5,18 @@ import { getCrib } from "@/server/engine/crib";
 import { getCrew } from "@/server/engine/crew";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { getUnseenReports } from "@/server/engine/raids";
-import { TURF_TABS, pickTab } from "@/server/catalog/hub";
-import { crewBonuses, crewSlots, raidChance, raidPower, totalDefense } from "@/server/engine/crib-math";
+import { HUB_LINKS, TURF_TABS, pickTab } from "@/server/catalog/hub";
+import { buildRiskSummary } from "@/server/engine/crib-math";
 import { GameShell } from "@/components/game/GameShell";
 import { TurfScreen } from "@/components/game/TurfScreen";
 
 export default async function TurfPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const { tab } = await searchParams;
+  const requested = Array.isArray(tab) ? tab[0] : tab;
+  // The crib is its own room now. Old links to /turf?tab=crib still land there.
+  if (requested === "crib") redirect(HUB_LINKS.crib);
   // The key makes the screen start over when only ?tab= changes, so a link to another tab really switches.
-  const initialTab = pickTab(Array.isArray(tab) ? tab[0] : tab, TURF_TABS, "income");
+  const initialTab = pickTab(requested, TURF_TABS, "income");
   const character = await getCharacter();
   if (!character) redirect("/create");
   const id = String(character.id);
@@ -26,16 +29,15 @@ export default async function TurfPage({ searchParams }: { searchParams: Promise
   ]);
 
   const cash = Number(character.cash);
-  const heat = Number(character.heat ?? 0);
-  const { lookout, muscle } = crewBonuses(crew, Date.now());
-  const risk = {
-    defense: totalDefense({ security: crib.security, muscle, armor: bonuses.defense }),
-    power: raidPower({ level: Number(character.level), heat, cashOnHand: cash }),
-    chance: raidChance({ heat, cashOnHand: cash, lookout }),
-    lookout,
-    muscle,
-    slots: crewSlots(crib.level),
-  };
+  const risk = buildRiskSummary({
+    level: Number(character.level),
+    heat: Number(character.heat ?? 0),
+    cash,
+    crib,
+    crew,
+    armor: bonuses.defense,
+    now: Date.now(),
+  });
 
   return (
     <GameShell character={character}>
@@ -45,8 +47,6 @@ export default async function TurfPage({ searchParams }: { searchParams: Promise
         owned={owned}
         level={Number(character.level)}
         cash={cash}
-        bank={Number(character.bank_cash ?? 0)}
-        crib={crib}
         crew={crew}
         risk={risk}
         reports={reports}

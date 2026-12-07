@@ -170,3 +170,34 @@ export function raidLossPercent(outcome: RaidOutcome, roll: number) {
 export function raidLoss(cashOnHand: number, percent: number) {
   return Math.max(0, Math.min(cashOnHand, Math.floor((cashOnHand * percent) / 100)));
 }
+
+export interface RiskSummary {
+  defense: number;
+  power: number;
+  chance: number;
+  lookout: number;
+  muscle: number;
+  slots: number;
+}
+
+/** The raid numbers shown on the Crew and Raid watch views, worked out the same way everywhere. */
+export function buildRiskSummary(input: {
+  level: number;
+  heat: number;
+  cash: number;
+  crib: CribState;
+  crew: CrewMember[];
+  /** Armor gear plus whip Armor tuning. */
+  armor: number;
+  now: number;
+}): RiskSummary {
+  const { lookout, muscle } = crewBonuses(input.crew, input.now);
+  return {
+    defense: totalDefense({ security: input.crib.security, muscle, armor: input.armor }),
+    power: raidPower({ level: input.level, heat: input.heat, cashOnHand: input.cash }),
+    chance: raidChance({ heat: input.heat, cashOnHand: input.cash, lookout }),
+    lookout,
+    muscle,
+    slots: crewSlots(input.crib.level),
+  };
+}

@@ -4,11 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MAX_PROPERTY_LEVEL, PROPERTIES, findProperty } from "@/server/catalog/properties";
 import { calculatePassiveIncome, hourlyIncome, upgradeCost, type OwnedProperty } from "@/server/engine/turf-math";
-import { CribPanel } from "@/components/game/CribPanel";
 import { CrewPanel, type RiskSummary } from "@/components/game/CrewPanel";
 import { RaidReportCard } from "@/components/game/RaidReportCard";
 import { useToast } from "@/components/shared/useToast";
-import type { CribState, CrewMember } from "@/server/engine/crib-math";
+import type { CrewMember } from "@/server/engine/crib-math";
 import type { RaidReport } from "@/server/engine/raid-report";
 import { RoomTabs } from "@/components/game/RoomTabs";
 import { roomForTurfTab, type TurfTab } from "@/server/catalog/hub";
@@ -18,8 +17,6 @@ export function TurfScreen({
   owned,
   level,
   cash,
-  bank,
-  crib,
   crew,
   risk,
   reports,
@@ -29,8 +26,6 @@ export function TurfScreen({
   owned: Record<string, OwnedProperty>;
   level: number;
   cash: number;
-  bank: number;
-  crib: CribState;
   crew: CrewMember[];
   risk: RiskSummary;
   reports: RaidReport[];
@@ -73,16 +68,15 @@ export function TurfScreen({
 
   return (
     <div className="screen">
-      <RoomTabs active={roomForTurfTab(tab)} local={{ crib: () => setTab("crib"), squad: () => setTab("crew") }} />
+      <RoomTabs active={roomForTurfTab(tab)} local={{ squad: () => setTab("crew") }} />
 
       <div className="screen-title">
-        <h1>{tab === "income" ? "Turf" : tab === "crib" ? "Crib" : "Squad"}</h1>
-        <p className="eyebrow">{tab === "income" ? `$${perHour.toLocaleString()} / hr` : tab === "crib" ? "Your home" : "Your people"}</p>
+        <h1>{tab === "income" ? "Turf" : "Squad"}</h1>
+        <p className="eyebrow">{tab === "income" ? `${perHour.toLocaleString()} / hr` : "Your people"}</p>
       </div>
 
       <RaidReportCard reports={reports} />
 
-      {tab === "crib" && <CribPanel crib={crib} cash={cash} bank={bank} level={level} show={show} />}
       {tab === "crew" && <CrewPanel crew={crew} risk={risk} level={level} cash={cash} show={show} />}
 
       {tab === "income" && (
