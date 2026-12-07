@@ -35,6 +35,8 @@ export default async function CityPage() {
         <MissionControl
           day={hubDay(Number(character.created_at), now)}
           perHour={incomePerHour(owned)}
+          heat={Number(character.heat ?? 0)}
+          skillPoints={Number(character.unspent_skill_points ?? 0)}
           status={roomStatus({
             cribLevel: crib.level,
             security: crib.security,

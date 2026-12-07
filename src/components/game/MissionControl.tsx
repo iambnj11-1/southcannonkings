@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import hubPlate from "@/assets/hub/hub-plate.webp";
-import { HUB_IMAGE, HUB_LINKS, HUB_LOCKED, HUB_ROOMS, HUB_TABS, type HubRect, type HubRoomKey } from "@/server/catalog/hub";
+import { GRID_THUMBS } from "@/components/game/placeArt";
+import { GRID, GRID_PLACES, GRID_ROW_LABELS, HUB_LINKS, HUB_TABS, digCells, gridRect, type HubRect } from "@/server/catalog/hub";
 import {
   chopBay,
   formatCountdown,
-  restStatus,
+  placeLines,
   withBayDone,
   type Objective,
   type RaidClock,
@@ -17,6 +18,8 @@ import {
 export interface MissionControlProps {
   day: number;
   perHour: number;
+  heat: number;
+  skillPoints: number;
   status: { crib: RoomStatus; garage: RoomStatus; squad: RoomStatus };
   raid: RaidClock;
   /** Raids you have not looked at yet, or null when there are none. */
@@ -28,13 +31,7 @@ export interface MissionControlProps {
   objective: Objective;
 }
 
-const place = (rect: HubRect) => ({ left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.w}%`, height: `${rect.h}%` });
-
-/** The top-right corner of a room, where its status chip sits. */
-const cornerOf = (key: HubRoomKey) => {
-  const rect = HUB_ROOMS.find((room) => room.key === key)!.rect;
-  return { left: `${rect.x + rect.w}%`, top: `${rect.y}%` };
-};
+const place = (rect: HubRect): CSSProperties => ({ left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.w}%`, height: `${rect.h}%` });
 
 /** One shared clock for every countdown on the screen. Starts empty so the server and browser agree on first paint. */
 function useNow() {
@@ -85,87 +82,75 @@ function RaidNote({ raid, reports, now }: Pick<MissionControlProps, "raid" | "re
 }
 
 /**
- * Home as a base cutaway. The picture carries no text or numbers: everything that changes (tabs,
- * room labels, chips, income, day, raid countdown) is drawn here on top, from live data.
+ * Home as a grid of places: the surface on top, the base below. Every picture is a link to its page.
+ * The pictures carry no text; the labels, status lines, tabs, income and timers are drawn here from live data.
  */
-export function MissionControl({ day, perHour, status, raid, reports, chop, lastRestedAt, objective }: MissionControlProps) {
+export function MissionControl({ day, perHour, heat, skillPoints, status, raid, reports, chop, lastRestedAt, objective }: MissionControlProps) {
   const now = useNow();
-  const rooms = { crib: status.crib, garage: status.garage } as const;
-  const bay = chopBay(chop, now ?? 0);
-  const rest = restStatus(lastRestedAt, now ?? 0);
-  const hint = withBayDone(objective, bay);
+  const lines = placeLines({ crib: status.crib, garage: status.garage, chop, lastRestedAt, perHour, skillPoints, heat, now });
+  const hint = withBayDone(objective, chopBay(chop, now ?? 0));
+  const cellH = (GRID.h - GRID.gap * (GRID.rows - 1)) / GRID.rows;
 
   return (
     <section className="hub" aria-label="Headquarters">
-      <div className="hub-stage" style={{ "--ratio": HUB_IMAGE.width / HUB_IMAGE.height } as CSSProperties}>
-        {/* A dark, blurred copy of the picture fills whatever the real picture leaves empty, so there are no black bars. */}
+      <div className="hub-stage" style={{ "--ratio": GRID.canvasW / GRID.canvasH } as CSSProperties}>
+        {/* A dark, blurred copy of the rock fills whatever the grid leaves empty, so there are no black bars. */}
         <div className="hub-ambient" aria-hidden="true" style={{ backgroundImage: `url(${hubPlate.src})` }} />
         <div className="hub-scene">
-        <img className="hub-art" src={hubPlate.src} width={HUB_IMAGE.width} height={HUB_IMAGE.height} alt="Cutaway of your hideout: a boarded-up crib above a bare garage, with unbuilt rooms dug into the dark rock." />
+          {GRID_ROW_LABELS.map((label, row) => (
+            <span
+              key={label}
+              className={row === 0 ? "hub-row-label surface" : "hub-row-label"}
+              style={{ left: `${(34 / GRID.canvasW) * 100}%`, top: `${((GRID.y + row * (cellH + GRID.gap) + cellH / 2) / GRID.canvasH) * 100}%` }}
+              aria-hidden="true"
+            >
+              {label}
+            </span>
+          ))}
 
-        {HUB_LOCKED.map((rect, index) => (
-          <div className="hub-locked" key={index} style={place(rect)} aria-hidden="true">
-            <span>Locked</span>
-          </div>
-        ))}
-
-        {HUB_ROOMS.map((room) => (
-          <Link
-            key={room.key}
-            className="hub-room"
-            href={HUB_LINKS[room.key]}
-            style={place(room.rect)}
-            aria-label={`${rooms[room.key].title}. ${rooms[room.key].line}.`}
-          >
-            <span className="hub-room-name">{rooms[room.key].title}</span>
-            <span className="hub-room-line">{rooms[room.key].line}</span>
-          </Link>
-        ))}
-
-        {/* Status chips sit in a room's top-right corner. They are siblings of the room link, never inside it. */}
-        <Link
-          className={now !== null && !rest.ready ? "hub-chip" : "hub-chip ready"}
-          href={HUB_LINKS.safeHouse}
-          style={cornerOf("crib")}
-        >
-          <b>Safe House</b>
-          <span>{now === null ? "…" : rest.ready ? "Rest ready" : `Rest in ${formatCountdown(rest.remaining)}`}</span>
-        </Link>
-        <Link className={bay.kind === "done" ? "hub-chip ready" : "hub-chip"} href={HUB_LINKS.chopShop} style={cornerOf("garage")}>
-          <b>Chop bay</b>
-          <span>
-            {now === null
-              ? "…"
-              : bay.kind === "open"
-                ? "Open"
-                : bay.kind === "running"
-                  ? `${bay.vehicle} · ${formatCountdown(bay.remaining)}`
-                  : `${bay.vehicle} · Claim`}
-          </span>
-        </Link>
-
-        <nav className="hub-tabs" aria-label="Headquarters rooms">
-          {HUB_TABS.map((tab) => (
-            <Link key={tab.key} href={tab.href}>
-              {tab.label}
-              {tab.key === "squad" && <small>{status.squad.line.split(" ")[0]}</small>}
+          {GRID_PLACES.map((spot) => (
+            <Link
+              key={spot.key}
+              className="hub-cell"
+              href={spot.href}
+              style={place(gridRect(spot.row, spot.col, spot.span))}
+              aria-label={`${spot.label}. ${lines[spot.key]}.`}
+            >
+              <img src={GRID_THUMBS[spot.key].src} alt="" />
+              <span className="hub-pin">{spot.label}</span>
+              <span className="hub-cell-line">{lines[spot.key]}</span>
             </Link>
           ))}
-        </nav>
 
-        <div className="hub-corner">
-          <span><b>${perHour.toLocaleString()}</b> / hr</span>
-          <span>Day <b>{day}</b></span>
-        </div>
+          {digCells().map((cell) => (
+            <div key={`${cell.row}:${cell.col}`} className="hub-dig" style={place(gridRect(cell.row, cell.col))} aria-hidden="true">
+              <i>+</i>
+              <span>Dig site</span>
+            </div>
+          ))}
 
-        <div className="hub-bottom">
-          <Link className="hub-next" href={hint.href}>
-            <b>Next up</b>
-            <span>{hint.title}</span>
-            <em>{hint.action} ›</em>
-          </Link>
-          <RaidNote raid={raid} reports={reports} now={now} />
-        </div>
+          <div className="hub-strip">
+            <nav className="hub-tabs" aria-label="Headquarters rooms">
+              {HUB_TABS.map((tab) => (
+                <Link key={tab.key} href={tab.href}>
+                  {tab.label}
+                  {tab.key === "squad" && <small>{status.squad.line.split(" ")[0]}</small>}
+                </Link>
+              ))}
+            </nav>
+            <div className="hub-strip-right">
+              <Link className="hub-next" href={hint.href}>
+                <b>Next up</b>
+                <span>{hint.title}</span>
+                <em>{hint.action} ›</em>
+              </Link>
+              <RaidNote raid={raid} reports={reports} now={now} />
+              <div className="hub-stats">
+                <span><b>${perHour.toLocaleString()}</b> / hr</span>
+                <span>Day <b>{day}</b></span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

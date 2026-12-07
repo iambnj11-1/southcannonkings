@@ -3,20 +3,23 @@ import { describe, expect, it } from "vitest";
 import { RAID_MIN_LEVEL, RAID_WINDOW_MS } from "@/server/catalog/raids";
 import { PROPERTIES } from "@/server/catalog/properties";
 import {
-  HUB_IMAGE,
+  GRID,
+  GRID_PLACES,
+  GRID_ROW_LABELS,
   HUB_LINKS,
-  HUB_LOCKED,
-  HUB_ROOMS,
   HUB_TABS,
   INVENTORY_TABS,
   TURF_TABS,
+  digCells,
+  gridRect,
   pickTab,
   roomForInventoryTab,
   roomForTurfTab,
   type HubRect,
 } from "@/server/catalog/hub";
+import { PLACES, PLACE_KEYS, findPlace } from "@/server/catalog/places";
 import { SAFE_HOUSE_REST_COOLDOWN_MS } from "@/server/catalog/recovery";
-import { chopBay, formatCountdown, hubDay, incomePerHour, nextObjective, raidClock, restStatus, roomStatus, withBayDone } from "@/server/engine/hub-math";
+import { chopBay, formatCountdown, heatBand, hubDay, incomePerHour, nextObjective, placeLines, raidClock, restStatus, roomStatus, withBayDone } from "@/server/engine/hub-math";
 import { hourlyIncome } from "@/server/engine/turf-math";
 import type { CrewMember } from "@/server/engine/crib-math";
 
@@ -177,28 +180,70 @@ describe("formatCountdown", () => {
 
 const overlaps = (a: HubRect, b: HubRect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-describe("hub layout", () => {
-  const all: HubRect[] = [...HUB_ROOMS.map((room) => room.rect), ...HUB_LOCKED];
+describe("hub grid", () => {
+  const cells: { name: string; rect: HubRect }[] = [
+    ...GRID_PLACES.map((place) => ({ name: place.key, rect: gridRect(place.row, place.col, place.span) })),
+    ...digCells().map((cell) => ({ name: `dig ${cell.row}:${cell.col}`, rect: gridRect(cell.row, cell.col) })),
+  ];
 
-  it("keeps every room and locked area inside the picture", () => {
-    for (const rect of all) {
+  it("is six across and four deep, with a label for each level starting at the surface", () => {
+    expect(GRID.cols).toBe(6);
+    expect(GRID.rows).toBe(4);
+    expect(GRID_ROW_LABELS).toHaveLength(GRID.rows);
+    expect(GRID_ROW_LABELS[0]).toBe("Surface");
+  });
+
+  it("keeps every place inside the grid and inside the canvas", () => {
+    for (const place of GRID_PLACES) {
+      expect(place.row).toBeGreaterThanOrEqual(0);
+      expect(place.row).toBeLessThan(GRID.rows);
+      expect(place.col).toBeGreaterThanOrEqual(0);
+      expect(place.span).toBeGreaterThanOrEqual(1);
+      expect(place.col + place.span).toBeLessThanOrEqual(GRID.cols);
+    }
+    for (const { rect } of cells) {
       expect(rect.x).toBeGreaterThanOrEqual(0);
       expect(rect.y).toBeGreaterThanOrEqual(0);
-      expect(rect.w).toBeGreaterThan(0);
-      expect(rect.h).toBeGreaterThan(0);
       expect(rect.x + rect.w).toBeLessThanOrEqual(100.0001);
       expect(rect.y + rect.h).toBeLessThanOrEqual(100.0001);
     }
   });
 
-  it("never lets two areas overlap, so every click lands on one thing", () => {
-    for (let i = 0; i < all.length; i++) {
-      for (let j = i + 1; j < all.length; j++) expect(overlaps(all[i], all[j])).toBe(false);
+  it("leaves room above the grid for the strip of tabs and timers", () => {
+    expect(gridRect(0, 0).y).toBeGreaterThan(5.9);
+  });
+
+  it("covers every cell exactly once: pictures plus dig sites make 24", () => {
+    const covered = GRID_PLACES.reduce((sum, place) => sum + place.span, 0) + digCells().length;
+    expect(covered).toBe(GRID.cols * GRID.rows);
+    expect(digCells()).toHaveLength(8);
+  });
+
+  it("never lets two cells overlap, so every click lands on one thing", () => {
+    for (let i = 0; i < cells.length; i++) {
+      for (let j = i + 1; j < cells.length; j++) expect(overlaps(cells[i].rect, cells[j].rect), `${cells[i].name} overlaps ${cells[j].name}`).toBe(false);
     }
   });
 
-  it("has a lit crib and garage and gives each room a unique key", () => {
-    expect(HUB_ROOMS.map((room) => room.key)).toEqual(["crib", "garage"]);
+  it("gives each place a unique key and a label", () => {
+    expect(new Set(GRID_PLACES.map((place) => place.key)).size).toBe(GRID_PLACES.length);
+    for (const place of GRID_PLACES) expect(place.label.length).toBeGreaterThan(0);
+  });
+
+  it("puts the outdoor places on the surface and the base rooms underground", () => {
+    const rowOf = (key: string) => GRID_PLACES.find((place) => place.key === key)!.row;
+    for (const key of ["hq", "eastside", "airfield", "lounge", "chop"]) expect(rowOf(key)).toBe(0);
+    for (const key of ["crib", "garage", "armory", "gym", "heat"]) expect(rowOf(key)).toBeGreaterThan(0);
+  });
+
+  it("links the crib and garage to their own screens and every other place to its page", () => {
+    const hrefOf = (key: string) => GRID_PLACES.find((place) => place.key === key)!.href;
+    expect(hrefOf("crib")).toBe(HUB_LINKS.crib);
+    expect(hrefOf("garage")).toBe(HUB_LINKS.garage);
+    for (const place of GRID_PLACES.filter((entry) => entry.key !== "crib" && entry.key !== "garage")) {
+      expect(place.href).toBe(`/place/${place.key}`);
+      expect(findPlace(place.key), `no page for ${place.key}`).toBeDefined();
+    }
   });
 
   it("sends every link to a tab that exists", () => {
@@ -271,19 +316,138 @@ function webpSize(file: Buffer) {
   return null;
 }
 
-describe("hub art", () => {
-  const dir = new URL("../src/assets/hub/", import.meta.url);
-  const files = readdirSync(dir).filter((name) => name.endsWith(".webp"));
+describe("art files", () => {
+  const folder = (path: string) => new URL(`../src/assets/${path}/`, import.meta.url);
+  const webps = (path: string) => readdirSync(folder(path)).filter((name) => name.endsWith(".webp"));
+  const sizeOf = (path: string, name: string) => webpSize(readFileSync(new URL(name, folder(path))));
 
-  it("has the hub picture and the two room pictures", () => {
-    expect(files).toEqual(expect.arrayContaining(["hub-plate.webp", "room-crib-1.webp", "room-garage.webp"]));
+  it("has the hub picture, the room pictures and a thumbnail for every grid place", () => {
+    expect(webps("hub")).toEqual(expect.arrayContaining(["hub-plate.webp", "room-crib-1.webp", "room-garage.webp", "room-heat.webp"]));
+    for (const place of GRID_PLACES) expect(webps("hub/thumbs"), `no thumbnail for ${place.key}`).toContain(`${place.key}.webp`);
   });
 
   it("only holds real WebP files, not JPEGs renamed to .webp", () => {
-    for (const name of files) expect(webpSize(readFileSync(new URL(name, dir)))).not.toBeNull();
+    for (const path of ["hub", "hub/thumbs", "locations", "characters"]) {
+      for (const name of webps(path)) expect(sizeOf(path, name), `${path}/${name} is not a real WebP`).not.toBeNull();
+    }
   });
 
-  it("makes the hub picture the size the layout was measured on", () => {
-    expect(webpSize(readFileSync(new URL("hub-plate.webp", dir)))).toEqual({ width: HUB_IMAGE.width, height: HUB_IMAGE.height });
+  it("keeps the thumbnails small, since the hub loads all of them at once", () => {
+    let total = 0;
+    for (const name of webps("hub/thumbs")) {
+      const bytes = readFileSync(new URL(name, folder("hub/thumbs"))).length;
+      expect(bytes, name).toBeLessThan(150 * 1024);
+      total += bytes;
+    }
+    expect(total).toBeLessThan(900 * 1024);
+  });
+
+  it("makes each place page's picture the size the catalog says", () => {
+    const files: Record<string, [string, string]> = {
+      hq: ["locations", "south-cannon-hq.webp"],
+      eastside: ["locations", "eastside-locos-turf.webp"],
+      airfield: ["locations", "private-airfield.webp"],
+      lounge: ["locations", "raven-sky-lounge.webp"],
+      chop: ["locations", "the-chop.webp"],
+      armory: ["locations", "armory.webp"],
+      gym: ["locations", "gym.webp"],
+      heat: ["hub", "room-heat.webp"],
+    };
+    expect(Object.keys(files).sort()).toEqual([...PLACE_KEYS].sort());
+    for (const key of PLACE_KEYS) {
+      const [path, name] = files[key];
+      expect(sizeOf(path, name), key).toEqual(PLACES[key].image);
+    }
+  });
+});
+
+describe("heatBand", () => {
+  it("names each stretch of Heat", () => {
+    expect([0, 29].map(heatBand)).toEqual(["Clear", "Clear"]);
+    expect([30, 49].map(heatBand)).toEqual(["Watched", "Watched"]);
+    expect([50, 69].map(heatBand)).toEqual(["Hot", "Hot"]);
+    expect([70, 84].map(heatBand)).toEqual(["Critical", "Critical"]);
+    expect([85, 100].map(heatBand)).toEqual(["Locked Target", "Locked Target"]);
+  });
+});
+
+describe("placeLines", () => {
+  const base = {
+    crib: { title: "Back-room Apartment", line: "No security yet" },
+    garage: { title: "Garage", line: "Riding: Old Bike" },
+    chop: null,
+    lastRestedAt: null,
+    perHour: 0,
+    skillPoints: 0,
+    heat: 0,
+    now: NOW as number | null,
+  };
+
+  it("has a line for every place on the grid", () => {
+    const lines = placeLines(base);
+    for (const place of GRID_PLACES) expect(lines[place.key].length, place.key).toBeGreaterThan(0);
+  });
+
+  it("leaves timers out until the browser's clock is known", () => {
+    const lines = placeLines({ ...base, now: null, chop: { vehicle: "Old-School Sedan", completesAt: NOW + 5000 }, lastRestedAt: NOW });
+    expect(lines.chop).toBe("Chop bay");
+    expect(lines.crib).toBe("No security yet");
+  });
+
+  it("shows the crib's security with the Safe House rest status", () => {
+    expect(placeLines(base).crib).toBe("No security yet · Rest ready");
+    expect(placeLines({ ...base, lastRestedAt: NOW - 1000 }).crib).toMatch(/^No security yet · Rest in \d+:\d{2}$/);
+  });
+
+  it("shows the chop bay as open, running or ready to claim", () => {
+    expect(placeLines(base).chop).toBe("Bay open");
+    expect(placeLines({ ...base, chop: { vehicle: "Old-School Sedan", completesAt: NOW + 65_000 } }).chop).toBe("Old-School Sedan · 1:05");
+    expect(placeLines({ ...base, chop: { vehicle: "Old-School Sedan", completesAt: NOW - 1 } }).chop).toBe("Old-School Sedan · Claim");
+  });
+
+  it("shows income, skill points, Heat and the ride you are driving", () => {
+    expect(placeLines(base).lounge).toBe("Night business");
+    expect(placeLines({ ...base, perHour: 1250 }).lounge).toBe("$1,250 / hr");
+    expect(placeLines(base).gym).toBe("Train and skills");
+    expect(placeLines({ ...base, skillPoints: 1 }).gym).toBe("1 skill point to spend");
+    expect(placeLines({ ...base, skillPoints: 3 }).gym).toBe("3 skill points to spend");
+    expect(placeLines({ ...base, heat: 68 }).heat).toBe("Heat 68%");
+    expect(placeLines(base).garage).toBe("Riding: Old Bike");
+  });
+});
+
+describe("place pages", () => {
+  it("has a page for every place on the grid except the crib and garage", () => {
+    const expected = GRID_PLACES.filter((place) => place.key !== "crib" && place.key !== "garage").map((place) => place.key).sort();
+    expect([...PLACE_KEYS].sort()).toEqual(expected);
+  });
+
+  it("gives every page a title, a level and a short description", () => {
+    for (const key of PLACE_KEYS) {
+      const place = PLACES[key];
+      expect(place.key).toBe(key);
+      expect(place.title.length).toBeGreaterThan(0);
+      expect(["Surface", "Level 1", "Level 2", "Level 3"]).toContain(place.where);
+      expect(place.blurb.length).toBeGreaterThan(10);
+      expect(place.image.width).toBeGreaterThan(0);
+    }
+  });
+
+  it("sends every button to a real screen", () => {
+    const real = ["/jobs", "/fight", "/turf", "/chop-shop", "/inventory?tab=gear", "/character"];
+    for (const key of PLACE_KEYS) for (const action of PLACES[key].actions) expect(real).toContain(action.href);
+  });
+
+  it("keeps each place on the same level as its grid cell", () => {
+    for (const spot of GRID_PLACES.filter((entry) => entry.key !== "crib" && entry.key !== "garage")) {
+      expect(PLACES[spot.key as keyof typeof PLACES].where).toBe(GRID_ROW_LABELS[spot.row]);
+    }
+  });
+
+  it("finds a page by key and returns nothing for anything else", () => {
+    expect(findPlace("gym")?.title).toBe("The Gym");
+    expect(findPlace("crib")).toBeUndefined();
+    expect(findPlace("constructor")).toBeUndefined();
+    expect(findPlace("")).toBeUndefined();
   });
 });

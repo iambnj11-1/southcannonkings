@@ -1,5 +1,6 @@
 import { findProperty } from "@/server/catalog/properties";
 import { findCribLevel } from "@/server/catalog/crib";
+import type { GridKey } from "@/server/catalog/hub";
 import { RAID_MIN_LEVEL, RAID_WINDOW_MS } from "@/server/catalog/raids";
 import { SAFE_HOUSE_REST_COOLDOWN_MS } from "@/server/catalog/recovery";
 import { crewSlots, isHealthy, type CrewMember } from "@/server/engine/crib-math";
@@ -121,6 +122,49 @@ export function chopBay(active: { vehicle: string; completesAt: number } | null,
   if (!active) return { kind: "open" };
   const remaining = active.completesAt - now;
   return remaining > 0 ? { kind: "running", vehicle: active.vehicle, remaining } : { kind: "done", vehicle: active.vehicle };
+}
+
+/** The Heat band shown with the Heat number. */
+export function heatBand(heat: number) {
+  return heat >= 85 ? "Locked Target" : heat >= 70 ? "Critical" : heat >= 50 ? "Hot" : heat >= 30 ? "Watched" : "Clear";
+}
+
+/**
+ * The one-line status under each picture on the hub. Timers only show once the browser's clock is known
+ * (`now`), so the first paint matches the server.
+ */
+export function placeLines(input: {
+  crib: RoomStatus;
+  garage: RoomStatus;
+  chop: { vehicle: string; completesAt: number } | null;
+  lastRestedAt: number | null;
+  perHour: number;
+  skillPoints: number;
+  heat: number;
+  now: number | null;
+}): Record<GridKey, string> {
+  const { now } = input;
+  const rest = restStatus(input.lastRestedAt, now ?? 0);
+  const bay = chopBay(input.chop, now ?? 0);
+  return {
+    hq: "Street jobs",
+    eastside: "Fight rivals",
+    airfield: "Coming soon",
+    lounge: input.perHour > 0 ? `$${input.perHour.toLocaleString()} / hr` : "Night business",
+    chop:
+      now === null
+        ? "Chop bay"
+        : bay.kind === "open"
+          ? "Bay open"
+          : bay.kind === "running"
+            ? `${bay.vehicle} · ${formatCountdown(bay.remaining)}`
+            : `${bay.vehicle} · Claim`,
+    crib: now === null ? input.crib.line : `${input.crib.line} · ${rest.ready ? "Rest ready" : `Rest in ${formatCountdown(rest.remaining)}`}`,
+    garage: input.garage.line,
+    armory: "Weapons and armor",
+    gym: input.skillPoints > 0 ? `${input.skillPoints} skill point${input.skillPoints === 1 ? "" : "s"} to spend` : "Train and skills",
+    heat: `Heat ${input.heat}%`,
+  };
 }
 
 /** `h:mm:ss` for long waits, `m:ss` for short ones. Never negative. */
