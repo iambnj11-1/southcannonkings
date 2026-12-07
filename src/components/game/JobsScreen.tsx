@@ -1,40 +1,36 @@
 "use client";
 
-import { useState } from "react";
 import { ChopShopView } from "@/components/game/ChopShopView";
 import { StreetJobsList } from "@/components/game/StreetJobsList";
 import { useToast } from "@/components/shared/useToast";
 
-type Tab = "street" | "chop";
-
+/**
+ * Street jobs (Gang > Jobs) or the Chop Shop (Garage > Chop Shop). The menu chooses between them, so
+ * there are no tabs inside the page.
+ */
 export function JobsScreen({
   crewNote = null,
-  initialTab = "street",
+  view = "street",
   jobOdds,
   level,
 }: {
   /** What your lookouts take off job Heat, or null when they take nothing. */
   crewNote?: string | null;
-  initialTab?: Tab;
+  view?: "street" | "chop";
   /** Success chance per street job, from the server. */
   jobOdds: Record<string, number>;
   level: number;
 }) {
-  const [tab, setTab] = useState<Tab>(initialTab);
   const { toast, show } = useToast();
 
   return (
     <div className="screen">
       <div className="screen-title">
-        <h1>Jobs</h1>
-        <p className="eyebrow">South Cannon</p>
+        <h1>{view === "street" ? "Jobs" : "Chop Shop"}</h1>
+        <p className="eyebrow">{view === "street" ? "South Cannon" : "Timed teardowns"}</p>
       </div>
-      {crewNote && tab === "street" && <p className="screen-note">{crewNote}</p>}
-      <div className="seg" role="tablist" aria-label="Job types">
-        <button type="button" role="tab" aria-selected={tab === "street"} onClick={() => setTab("street")}>Street</button>
-        <button type="button" role="tab" aria-selected={tab === "chop"} onClick={() => setTab("chop")}>Chop Shop</button>
-      </div>
-      {tab === "street" ? <StreetJobsList onMessage={show} odds={jobOdds} level={level} /> : <ChopShopView onMessage={show} />}
+      {crewNote && view === "street" && <p className="screen-note">{crewNote}</p>}
+      {view === "street" ? <StreetJobsList onMessage={show} odds={jobOdds} level={level} /> : <ChopShopView onMessage={show} />}
       {toast}
     </div>
   );

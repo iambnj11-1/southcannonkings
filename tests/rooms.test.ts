@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { HubRect } from "@/server/catalog/hub";
-import { CRIB_HOTSPOTS, CRIB_IMAGE, CRIB_PANEL_TITLES, pinOf, type CribPanelKey } from "@/server/catalog/rooms";
+import { CRIB_HOTSPOTS, CRIB_IMAGE, CRIB_PANEL_TITLES, GARAGE_HOTSPOTS, GARAGE_IMAGE, pinOf, type CribPanelKey } from "@/server/catalog/rooms";
 import {
   buildRiskSummary,
   crewBonuses,
@@ -131,5 +131,49 @@ describe("crib art", () => {
   it("is cropped to the size the object positions were measured on", () => {
     const file = readFileSync(new URL("../src/assets/hub/room-crib-1.webp", import.meta.url));
     expect(webpSize(file)).toEqual({ width: CRIB_IMAGE.width, height: CRIB_IMAGE.height });
+  });
+});
+
+describe("garage hotspots", () => {
+  const rects = GARAGE_HOTSPOTS.flatMap((spot) => spot.rects.map((rect) => ({ key: spot.key, rect })));
+
+  it("has the bike, workbench, shelves and doorway", () => {
+    expect(GARAGE_HOTSPOTS.map((spot) => spot.key)).toEqual(["bike", "workbench", "shelves", "door"]);
+    expect(new Set(GARAGE_HOTSPOTS.map((spot) => spot.key)).size).toBe(GARAGE_HOTSPOTS.length);
+  });
+
+  it("keeps every clickable area inside the picture without overlap", () => {
+    for (const { rect } of rects) {
+      expect(rect.x).toBeGreaterThanOrEqual(0);
+      expect(rect.y).toBeGreaterThanOrEqual(0);
+      expect(rect.x + rect.w).toBeLessThanOrEqual(100.0001);
+      expect(rect.y + rect.h).toBeLessThanOrEqual(100.0001);
+    }
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) expect(overlaps(rects[i].rect, rects[j].rect), `${rects[i].key} overlaps ${rects[j].key}`).toBe(false);
+    }
+  });
+
+  it("opens the personal garage on the bike and goes to the other screens from the rest", () => {
+    const action = (key: string) => GARAGE_HOTSPOTS.find((spot) => spot.key === key)!.action;
+    expect(action("bike")).toEqual({ kind: "panel", panel: "personal" });
+    expect(action("workbench")).toEqual({ kind: "link", href: "/chop-shop" });
+    expect(action("shelves")).toEqual({ kind: "link", href: "/crib/items" });
+    expect(action("door")).toEqual({ kind: "link", href: "/city" });
+  });
+
+  it("puts every pin inside the picture", () => {
+    for (const spot of GARAGE_HOTSPOTS) {
+      const pin = pinOf(spot);
+      expect(pin.x).toBeGreaterThan(0);
+      expect(pin.x).toBeLessThan(100);
+      expect(pin.y).toBeGreaterThan(0);
+      expect(pin.y).toBeLessThan(100);
+    }
+  });
+
+  it("matches the cropped garage picture", () => {
+    const file = readFileSync(new URL("../src/assets/hub/room-garage.webp", import.meta.url));
+    expect(webpSize(file)).toEqual({ width: GARAGE_IMAGE.width, height: GARAGE_IMAGE.height });
   });
 });

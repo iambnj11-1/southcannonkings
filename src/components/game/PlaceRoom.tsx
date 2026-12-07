@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { PLACE_ART } from "@/components/game/placeArt";
-import { RoomTabs } from "@/components/game/RoomTabs";
 import type { Place } from "@/server/catalog/places";
 
 /**
@@ -19,8 +18,6 @@ export function PlaceRoom({ place, fact }: { place: Place; fact: string | null }
         <div className="hub-ambient" aria-hidden="true" style={{ backgroundImage: `url(${art.src})` }} />
         <div className="hub-scene">
           <img className="hub-art" src={art.src} width={place.image.width} height={place.image.height} alt={`${place.title}.`} />
-          <RoomTabs active={null} />
-
           <article className="place-card">
             <p className="eyebrow">{place.where}</p>
             <h1>{place.title}</h1>

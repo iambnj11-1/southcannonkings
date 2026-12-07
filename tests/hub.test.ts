@@ -6,15 +6,11 @@ import {
   GRID,
   GRID_PLACES,
   GRID_ROW_LABELS,
+  HQ_IMAGE,
+  HQ_ROOMS,
   HUB_LINKS,
-  HUB_TABS,
-  INVENTORY_TABS,
-  TURF_TABS,
   digCells,
   gridRect,
-  pickTab,
-  roomForInventoryTab,
-  roomForTurfTab,
   type HubRect,
 } from "@/server/catalog/hub";
 import { PLACES, PLACE_KEYS, findPlace } from "@/server/catalog/places";
@@ -246,60 +242,33 @@ describe("hub grid", () => {
     }
   });
 
-  it("sends every link to a tab that exists", () => {
-    const tab = (href: string) => new URL(href, "http://x").searchParams.get("tab");
-    expect(TURF_TABS).toContain(tab(HUB_LINKS.squad));
-    expect(TURF_TABS).toContain(tab(HUB_LINKS.raids));
-    expect(INVENTORY_TABS).toContain(tab(HUB_LINKS.garage));
+  it("points the hub links at the real screens", () => {
     expect(HUB_LINKS.crib).toBe("/crib");
-    expect(HUB_LINKS.garage.startsWith("/inventory")).toBe(true);
+    expect(HUB_LINKS.garage).toBe("/garage");
+    expect(HUB_LINKS.raids).toBe("/crib");
     expect(HUB_LINKS.corner).toBe("/cannon-corner");
     expect(HUB_LINKS.safeHouse).toBe("/safe-house");
     expect(HUB_LINKS.chopShop).toBe("/chop-shop");
   });
 });
 
-describe("room tabs", () => {
-  it("lists Crib, Squad, Garage and Corner once each, in that order", () => {
-    expect(HUB_TABS.map((tab) => tab.key)).toEqual(["crib", "squad", "garage", "corner"]);
-    expect(HUB_TABS.map((tab) => tab.label)).toEqual(["Crib", "Squad", "Garage", "Corner"]);
-    expect(new Set(HUB_TABS.map((tab) => tab.href)).size).toBe(HUB_TABS.length);
-  });
-
-  it("points every tab at a real screen and tab", () => {
-    const tab = (href: string) => new URL(href, "http://x").searchParams.get("tab");
-    for (const entry of HUB_TABS) {
-      const url = new URL(entry.href, "http://x");
-      if (url.pathname === "/turf") expect(TURF_TABS).toContain(tab(entry.href));
-      else if (url.pathname === "/inventory") expect(INVENTORY_TABS).toContain(tab(entry.href));
-      else expect(["/crib", "/cannon-corner"]).toContain(entry.href);
+describe("HQ overview", () => {
+  it("has the crib and garage as lit rooms, inside the picture and not overlapping", () => {
+    expect(HQ_ROOMS.map((room) => room.key)).toEqual(["crib", "garage"]);
+    for (const room of HQ_ROOMS) {
+      expect(room.rect.x).toBeGreaterThanOrEqual(0);
+      expect(room.rect.y).toBeGreaterThanOrEqual(0);
+      expect(room.rect.x + room.rect.w).toBeLessThanOrEqual(100.0001);
+      expect(room.rect.y + room.rect.h).toBeLessThanOrEqual(100.0001);
     }
+    expect(overlaps(HQ_ROOMS[0].rect, HQ_ROOMS[1].rect)).toBe(false);
+    expect(HQ_ROOMS[0].href).toBe(HUB_LINKS.crib);
+    expect(HQ_ROOMS[1].href).toBe(HUB_LINKS.garage);
   });
 
-  it("lands each room tab on the view that shows that room", () => {
-    expect(roomForTurfTab(pickTab(new URL(HUB_LINKS.squad, "http://x").searchParams.get("tab"), TURF_TABS, "income"))).toBe("squad");
-    expect(roomForInventoryTab(pickTab(new URL(HUB_LINKS.garage, "http://x").searchParams.get("tab"), INVENTORY_TABS, "gear"))).toBe("garage");
-  });
-
-  it("marks only room views as a room, not Income, Gear or Items", () => {
-    expect(roomForTurfTab("crew")).toBe("squad");
-    expect(roomForTurfTab("income")).toBeNull();
-    expect(roomForInventoryTab("whip")).toBe("garage");
-    expect(roomForInventoryTab("gear")).toBeNull();
-    expect(roomForInventoryTab("items")).toBeNull();
-  });
-});
-
-describe("pickTab", () => {
-  it("accepts a known tab and falls back for anything else", () => {
-    expect(pickTab("crew", TURF_TABS, "income")).toBe("crew");
-    expect(pickTab("crib", TURF_TABS, "income")).toBe("income");
-    expect(pickTab("whip", INVENTORY_TABS, "gear")).toBe("whip");
-    expect(pickTab("nope", TURF_TABS, "income")).toBe("income");
-    expect(pickTab(undefined, TURF_TABS, "income")).toBe("income");
-    expect(pickTab(["crib"], TURF_TABS, "income")).toBe("income");
-    expect(pickTab("", INVENTORY_TABS, "gear")).toBe("gear");
-    expect(pickTab("constructor", TURF_TABS, "income")).toBe("income");
+  it("uses the painted cutaway, which is still the size the rooms were measured on", () => {
+    const file = readFileSync(new URL("../src/assets/hub/hub-plate.webp", import.meta.url));
+    expect(webpSize(file)).toEqual({ width: HQ_IMAGE.width, height: HQ_IMAGE.height });
   });
 });
 
@@ -434,7 +403,7 @@ describe("place pages", () => {
   });
 
   it("sends every button to a real screen", () => {
-    const real = ["/jobs", "/fight", "/turf", "/chop-shop", "/inventory?tab=gear", "/character"];
+    const real = ["/jobs", "/fight", "/turf", "/chop-shop", "/workshop/armory", "/character?view=skills"];
     for (const key of PLACE_KEYS) for (const action of PLACES[key].actions) expect(real).toContain(action.href);
   });
 

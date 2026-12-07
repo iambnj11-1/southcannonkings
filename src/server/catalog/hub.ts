@@ -19,13 +19,19 @@ export const GRID_ROW_LABELS = ["Surface", "Level 1", "Level 2", "Level 3"] as c
 /** Where each tab and room opens. A tab is a link, so the tabs here and the room clicks always agree. */
 export const HUB_LINKS = {
   crib: "/crib",
-  squad: "/turf?tab=crew",
-  garage: "/inventory?tab=whip",
-  raids: "/turf?tab=crew",
+  garage: "/garage",
+  raids: "/crib",
   corner: "/cannon-corner",
   safeHouse: "/safe-house",
   chopShop: "/chop-shop",
 } as const;
+
+/** The HQ overview picture, and the two lit rooms in it (positions are percentages of the picture). */
+export const HQ_IMAGE = { width: 1376, height: 768 } as const;
+export const HQ_ROOMS: readonly { key: "crib" | "garage"; label: string; href: string; rect: HubRect }[] = [
+  { key: "crib", label: "The Crib", href: HUB_LINKS.crib, rect: { x: 36.6, y: 16.9, w: 30.3, h: 28.0 } },
+  { key: "garage", label: "Garage", href: HUB_LINKS.garage, rect: { x: 0, y: 48.8, w: 35.1, h: 27.3 } },
+];
 
 export type GridKey = "hq" | "eastside" | "airfield" | "lounge" | "chop" | "crib" | "garage" | "armory" | "gym" | "heat";
 
@@ -76,34 +82,4 @@ export function digCells(): { row: number; col: number }[] {
   const cells: { row: number; col: number }[] = [];
   for (let row = 0; row < GRID.rows; row++) for (let col = 0; col < GRID.cols; col++) if (!taken.has(`${row}:${col}`)) cells.push({ row, col });
   return cells;
-}
-
-export const TURF_TABS = ["income", "crew"] as const;
-export type TurfTab = (typeof TURF_TABS)[number];
-export const INVENTORY_TABS = ["gear", "whip", "items"] as const;
-export type InventoryTab = (typeof INVENTORY_TABS)[number];
-
-export type HubTabKey = "crib" | "squad" | "garage" | "corner";
-
-/** The room tabs, in order. The hub and every room screen show this same list. */
-export const HUB_TABS: readonly { key: HubTabKey; label: string; href: string }[] = [
-  { key: "crib", label: "Crib", href: HUB_LINKS.crib },
-  { key: "squad", label: "Squad", href: HUB_LINKS.squad },
-  { key: "garage", label: "Garage", href: HUB_LINKS.garage },
-  { key: "corner", label: "Corner", href: HUB_LINKS.corner },
-];
-
-/** Which room a Turf tab shows. Income is the Turf screen itself, not a room. */
-export function roomForTurfTab(tab: TurfTab): HubTabKey | null {
-  return tab === "crew" ? "squad" : null;
-}
-
-/** Which room an Inventory tab shows. Gear and Items are not rooms. */
-export function roomForInventoryTab(tab: InventoryTab): HubTabKey | null {
-  return tab === "whip" ? "garage" : null;
-}
-
-/** Turns a `?tab=` value into a tab, falling back when it is missing or unknown. */
-export function pickTab<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
-  return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 }

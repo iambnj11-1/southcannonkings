@@ -22,9 +22,10 @@ const ATTRIBUTES = [
   ["street_smarts", "Street Smarts"],
 ] as const;
 
-export function CharacterProfile({ character }: { character: Record<string, unknown> }) {
+/** The Lab. `view` is picked by the submenu: Skills (stats and skill points) or Profile (the activity ledger). */
+export function CharacterProfile({ character, view = "skills" }: { character: Record<string, unknown>; view?: "skills" | "profile" }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"stats" | "ledger">("stats");
+  const tab = view === "profile" ? "ledger" : "stats";
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [allocating, setAllocating] = useState(false);
   const { toast, show } = useToast();
@@ -55,15 +56,6 @@ export function CharacterProfile({ character }: { character: Record<string, unkn
       <div className="screen-title">
         <h1>{String(character.name)}</h1>
         <p className="eyebrow">{String(character.origin_archetype)} · Lv {String(character.level)}</p>
-      </div>
-
-      <div className="seg" role="tablist" aria-label="Character">
-        <button type="button" role="tab" aria-selected={tab === "stats"} onClick={() => setTab("stats")}>
-          Stats{points > 0 ? ` (${points})` : ""}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "ledger"} onClick={() => setTab("ledger")}>
-          Ledger
-        </button>
       </div>
 
       {tab === "stats" ? (

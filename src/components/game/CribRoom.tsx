@@ -6,7 +6,6 @@ import cribArt from "@/assets/hub/room-crib-1.webp";
 import { CribPanel } from "@/components/game/CribPanel";
 import { RaidWatchPanel } from "@/components/game/RaidWatchPanel";
 import { RestPanel } from "@/components/game/RestPanel";
-import { RoomTabs } from "@/components/game/RoomTabs";
 import { useToast } from "@/components/shared/useToast";
 import { CRIB_LEVELS, findCribLevel } from "@/server/catalog/crib";
 import type { HubRect } from "@/server/catalog/hub";
@@ -96,8 +95,6 @@ export function CribRoom({ level, cash, bank, crib, risk, raid, reports, lastRes
               );
             }),
           )}
-
-          <RoomTabs active="crib" />
 
           <div className="hub-corner room-corner">
             <span>The Crib</span>

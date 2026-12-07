@@ -70,7 +70,7 @@ export const PLACES: Record<PlaceKey, Place> = {
     title: "The Armory",
     where: "Level 1",
     blurb: "Weapons and armor for jobs, fights and raids.",
-    actions: [{ label: "Open Gear", href: "/inventory?tab=gear" }],
+    actions: [{ label: "Open the Armory", href: "/workshop/armory" }],
     image: LOCATION,
   },
   gym: {
@@ -78,7 +78,7 @@ export const PLACES: Record<PlaceKey, Place> = {
     title: "The Gym",
     where: "Level 2",
     blurb: "Train up and spend your skill points.",
-    actions: [{ label: "Skills and profile", href: "/character" }],
+    actions: [{ label: "Spend skill points", href: "/character?view=skills" }],
     image: LOCATION,
   },
   heat: {

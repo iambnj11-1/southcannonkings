@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Gear now lives in the Inventory tab.
+// Gear for sale is in the Workshop's Armory.
 export default function GearPage() {
-  redirect("/inventory");
+  redirect("/workshop/armory");
 }

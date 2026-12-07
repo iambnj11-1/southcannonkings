@@ -4,35 +4,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MAX_PROPERTY_LEVEL, PROPERTIES, findProperty } from "@/server/catalog/properties";
 import { calculatePassiveIncome, hourlyIncome, upgradeCost, type OwnedProperty } from "@/server/engine/turf-math";
-import { CrewPanel, type RiskSummary } from "@/components/game/CrewPanel";
-import { RaidReportCard } from "@/components/game/RaidReportCard";
 import { useToast } from "@/components/shared/useToast";
-import type { CrewMember } from "@/server/engine/crib-math";
-import type { RaidReport } from "@/server/engine/raid-report";
-import { RoomTabs } from "@/components/game/RoomTabs";
-import { roomForTurfTab, type TurfTab } from "@/server/catalog/hub";
 
+/** Turf: the properties that earn for you while you are away. */
 export function TurfScreen({
-  initialTab = "income",
   owned,
   level,
   cash,
-  crew,
-  risk,
-  reports,
   syncedAt,
 }: {
-  initialTab?: TurfTab;
   owned: Record<string, OwnedProperty>;
   level: number;
   cash: number;
-  crew: CrewMember[];
-  risk: RiskSummary;
-  reports: RaidReport[];
   syncedAt: number;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<TurfTab>(initialTab);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const { toast, show } = useToast();
@@ -68,19 +54,11 @@ export function TurfScreen({
 
   return (
     <div className="screen">
-      <RoomTabs active={roomForTurfTab(tab)} local={{ squad: () => setTab("crew") }} />
-
       <div className="screen-title">
-        <h1>{tab === "income" ? "Turf" : "Squad"}</h1>
-        <p className="eyebrow">{tab === "income" ? `${perHour.toLocaleString()} / hr` : "Your people"}</p>
+        <h1>Turf</h1>
+        <p className="eyebrow">${perHour.toLocaleString()} / hr</p>
       </div>
 
-      <RaidReportCard reports={reports} />
-
-      {tab === "crew" && <CrewPanel crew={crew} risk={risk} level={level} cash={cash} show={show} />}
-
-      {tab === "income" && (
-      <>
       <article className="card accent card-row">
         <div>
           <p className="eyebrow">Ready to collect</p>
@@ -119,8 +97,6 @@ export function TurfScreen({
           </article>
         );
       })}
-      </>
-      )}
       {toast}
     </div>
   );
