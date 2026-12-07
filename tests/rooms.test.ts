@@ -95,7 +95,7 @@ describe("buildRiskSummary", () => {
       chance: raidChance({ heat: 40, cashOnHand: 2500, lookout }),
       lookout,
       muscle,
-      slots: crewSlots(2),
+      slots: crewSlots(6),
     });
   });
 
@@ -107,7 +107,7 @@ describe("buildRiskSummary", () => {
   });
 
   it("never reports a negative chance or defense", () => {
-    const risk = buildRiskSummary({ level: 1, heat: 0, cash: 0, crib: { level: 1, security: 0 }, crew: [], armor: 0, now: NOW });
+    const risk = buildRiskSummary({ level: 3, heat: 0, cash: 0, crib: { level: 1, security: 0 }, crew: [], armor: 0, now: NOW });
     expect(risk.chance).toBeGreaterThanOrEqual(0);
     expect(risk.defense).toBeGreaterThanOrEqual(0);
     expect(risk.slots).toBeGreaterThan(0);

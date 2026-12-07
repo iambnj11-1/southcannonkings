@@ -52,6 +52,8 @@ export interface RoomStatus {
 /** The one-line status shown on each lit room. */
 export function roomStatus(input: {
   cribLevel: number;
+  /** Your player level, which decides how many crew slots are open. */
+  level: number;
   security: number;
   crew: CrewMember[];
   /** Name of the ride you are driving, or null when the garage has none. */
@@ -59,7 +61,7 @@ export function roomStatus(input: {
   now: number;
 }): { crib: RoomStatus; garage: RoomStatus; squad: RoomStatus } {
   const crib = findCribLevel(input.cribLevel);
-  const slots = crewSlots(input.cribLevel);
+  const slots = crewSlots(input.level);
   const hurt = input.crew.filter((member) => !isHealthy(member, input.now)).length;
   const squadLine = `${input.crew.length}/${slots} crew${hurt > 0 ? ` · ${hurt} hurt` : ""}`;
   return {

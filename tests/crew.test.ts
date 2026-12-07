@@ -145,12 +145,16 @@ describe("hiring (real SQL)", () => {
     expect(readCharacter(sqlite).cash).toBe(4400);
   });
 
-  it("a bigger home makes room", async () => {
+  it("levelling up opens a crew slot", async () => {
     const { sqlite } = createTestDb();
     insertCharacter(sqlite, { cash: 5000, level: 4 });
-    sqlite.prepare("INSERT INTO cribs (character_id, level, security) VALUES ('c1', 2, 0)").run();
 
     expect((await hireOg("c1", "lil_dre")).ok).toBe(true);
+    const full = await hireOg("c1", "big_ro");
+    expect(full.ok).toBe(false);
+    expect(full.ok === false && full.reason).toMatch(/Level 5/);
+
+    sqlite.prepare("UPDATE characters SET level = 5").run();
     expect((await hireOg("c1", "big_ro")).ok).toBe(true);
     expect(await getCrew("c1")).toHaveLength(2);
   });

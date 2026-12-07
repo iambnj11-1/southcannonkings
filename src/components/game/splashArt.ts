@@ -16,6 +16,7 @@ export const SPLASH_ART = {
   chop: chopPicture,
   character: characterPicture,
   // Placeholders until the jail and memorial pictures from ART_PROMPTS.md exist.
+  lab: armoryPicture,
   jail: chopPicture,
   memorial: eastsidePicture,
 } as const satisfies Record<string, { src: string }>;

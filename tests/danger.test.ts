@@ -5,6 +5,7 @@ import {
   actionBlock,
   bailCost,
   isRisky,
+  jailSentenceMs,
   lockoutRemainingMs,
   projectHeat,
   takeHit,
@@ -84,6 +85,19 @@ describe("Heat cooling off", () => {
     sqlite.prepare("UPDATE characters SET heat = 95").run();
     await applyHeatDecay(row, NOW + 5 * HEAT_DECAY_MS);
     expect(readCharacter(sqlite).heat).toBe(95);
+  });
+});
+
+describe("jail sentences", () => {
+  it("grow with Heat and earlier arrests, and are capped at 40 minutes", () => {
+    const minutes = (heat: number, prior: number) => jailSentenceMs(heat, prior) / 60000;
+    expect(minutes(0, 0)).toBe(5);
+    expect(minutes(70, 0)).toBe(19);
+    expect(minutes(100, 0)).toBe(25);
+    expect(minutes(100, 3)).toBe(31);
+    expect(minutes(100, 99)).toBe(35);
+    expect(minutes(100, 5)).toBeLessThanOrEqual(40);
+    expect(minutes(85, 0)).toBeGreaterThan(minutes(70, 0));
   });
 });
 
@@ -167,6 +181,6 @@ describe("lockout, jail and death through the real actions", () => {
       .run();
     expect((await startNewLife("c1")).ok).toBe(true);
     expect(await getCharacter()).toBeNull();
-    expect(await getMemorial()).toEqual([expect.objectContaining({ name: "Tester", kind: "player" })]);
+    expect(await getMemorial("local-player")).toEqual([expect.objectContaining({ name: "Tester", kind: "player" })]);
   });
 });

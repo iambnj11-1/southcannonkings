@@ -49,3 +49,9 @@ glow behind it. Empty of people, left dark on the right half so a text panel can
 
 A cold concrete holding cell seen through bars, a bench, a single overhead light, the city skyline through a
 small high window. Left side darker so a panel can sit on top.
+
+## Lab (optional) — `src/assets/hub/splash-lab.webp` (21:9, about 2000x944)
+
+A cramped underground workshop-lab: a steel workbench with hand-loaded ammunition, a half-built engine on a stand,
+burner phones in a tray, a chalkboard of scribbled diagrams, warm tungsten bulbs. Leave the left third darker and
+quiet so a panel can sit on top.

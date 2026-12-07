@@ -46,6 +46,15 @@ export function projectHeat(heat: number, syncedAt: number, now: number) {
   return { heat: next, syncedAt: next === 0 ? now : syncedAt + steps * HEAT_DECAY_MS };
 }
 
+/**
+ * How long an arrest lands you in Jail: 5 minutes, plus 1 for every 5 points of Heat, plus 2 for each earlier
+ * arrest (up to 5 of them). Never more than 40 minutes.
+ */
+export function jailSentenceMs(heat: number, priorArrests: number) {
+  const minutes = 5 + Math.round(Math.max(0, heat) / 5) + 2 * Math.min(5, Math.max(0, priorArrests));
+  return Math.min(40, minutes) * 60 * 1000;
+}
+
 /** Time left until Heat drops below the lockout, or 0 when it already has. */
 export function lockoutRemainingMs(heat: number, syncedAt: number, now: number) {
   if (heat < LOCKOUT_HEAT) return 0;

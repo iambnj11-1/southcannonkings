@@ -46,7 +46,7 @@ export async function hireOg(characterId: string, key: string) {
   if (!character) return { ok: false as const, reason: "Character not found." };
   const crew = await getCrew(characterId);
   const crib = await getCrib(characterId);
-  const slots = crewSlots(crib.level);
+  const slots = crewSlots(Number(character.level));
   const check = checkHire({
     og,
     level: Number(character.level),

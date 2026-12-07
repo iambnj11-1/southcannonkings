@@ -34,6 +34,7 @@ export default async function CityPage() {
         perHour={incomePerHour(owned)}
         status={roomStatus({
           cribLevel: crib.level,
+          level: Number(character.level),
           security: crib.security,
           crew: [],
           ride: active ? (findCar(active.modelKey)?.name ?? null) : null,

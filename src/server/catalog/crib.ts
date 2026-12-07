@@ -5,13 +5,12 @@ export interface CribLevel {
   price: number;
   minLevel: number;
   garage: number;
-  crewSlots: number;
 }
 
 export const CRIB_LEVELS: CribLevel[] = [
-  { level: 1, name: "Back-room Apartment", price: 0, minLevel: 1, garage: 3, crewSlots: 1 },
-  { level: 2, name: "Corner House", price: 4000, minLevel: 6, garage: 4, crewSlots: 2 },
-  { level: 3, name: "Block House", price: 12000, minLevel: 10, garage: 5, crewSlots: 3 },
+  { level: 1, name: "Back-room Apartment", price: 0, minLevel: 1, garage: 3 },
+  { level: 2, name: "Corner House", price: 4000, minLevel: 6, garage: 4 },
+  { level: 3, name: "Block House", price: 12000, minLevel: 10, garage: 5 },
 ];
 
 export interface SecurityLevel {

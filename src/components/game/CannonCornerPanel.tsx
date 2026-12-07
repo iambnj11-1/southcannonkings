@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { HEALTH_ITEMS, clinicCost } from "@/server/catalog/health";
 import { CANNON_CORNER_ITEMS } from "@/server/catalog/recovery";
 import { RECOVERY_PASS_COST } from "@/server/catalog/economy";
 import { useToast } from "@/components/shared/useToast";
 
-export function CannonCornerPanel() {
+export function CannonCornerPanel({ health, maxHealth, level }: { health: number; maxHealth: number; level: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const { toast, show } = useToast();
@@ -47,6 +48,41 @@ export function CannonCornerPanel() {
           </button>
         </article>
       ))}
+
+      <div className="screen-title">
+        <h2>Health</h2>
+        <p className="eyebrow">{health} / {maxHealth}</p>
+      </div>
+      {HEALTH_ITEMS.map((item) => (
+        <article className="row-card" key={item.key}>
+          <div>
+            <h3>{item.name}</h3>
+            <div className="chips"><span>{item.description}</span></div>
+          </div>
+          <button
+            className="secondary-button compact"
+            type="button"
+            disabled={busy || health >= maxHealth}
+            onClick={() => post("/api/clinic", { action: "item", item: item.key }, (result) => `Patched up. Health: ${result.health}.`)}
+          >
+            ${item.cost}
+          </button>
+        </article>
+      ))}
+      <article className="row-card">
+        <div>
+          <h3>Clinic</h3>
+          <div className="chips"><span>Full treatment, no waiting. The price grows with your level.</span></div>
+        </div>
+        <button
+          className="primary-button compact"
+          type="button"
+          disabled={busy || health >= maxHealth}
+          onClick={() => post("/api/clinic", { action: "clinic" }, (result) => `Good as new. Health: ${result.health}.`)}
+        >
+          {health >= maxHealth ? "Healthy" : `$${clinicCost(maxHealth - health, level).toLocaleString()}`}
+        </button>
+      </article>
 
       <article className="row-card">
         <div>

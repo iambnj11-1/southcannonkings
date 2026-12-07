@@ -11,7 +11,7 @@ export default async function MemorialPage() {
   return (
     <GameShell character={character}>
       <SplashPage art="memorial">
-        <MemorialScreen entries={await getMemorial()} />
+        <MemorialScreen entries={await getMemorial(String(character.user_id))} />
       </SplashPage>
     </GameShell>
   );

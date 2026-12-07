@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCharacter } from "@/server/db/characters";
+import { deadGuard } from "@/server/api-guard";
 import { healOg, hireOg, trainOg } from "@/server/engine/crew";
 import { markReportsSeen } from "@/server/engine/raids";
 import { deposit, upgradeHome, upgradeSecurity, withdraw } from "@/server/engine/crib";
@@ -7,6 +8,8 @@ import { deposit, upgradeHome, upgradeSecurity, withdraw } from "@/server/engine
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const character = await getCharacter();
+  const dead = deadGuard(character);
+  if (dead) return dead;
   if (!character) return NextResponse.json({ ok: false, reason: "Create a character first." }, { status: 404 });
 
   const id = String(character.id);

@@ -83,23 +83,23 @@ describe("roomStatus", () => {
     entries.map(([key, injuredUntil]) => ({ key, injuredUntil, rank: 1 }));
 
   it("names the crib by level and reports security", () => {
-    expect(roomStatus({ cribLevel: 1, security: 0, crew: [], ride: null, now: NOW }).crib).toEqual({ title: "Back-room Apartment", line: "No security yet" });
-    expect(roomStatus({ cribLevel: 2, security: 3, crew: [], ride: null, now: NOW }).crib).toEqual({ title: "Corner House", line: "Security 3" });
+    expect(roomStatus({ cribLevel: 1, level: 1, security: 0, crew: [], ride: null, now: NOW }).crib).toEqual({ title: "Back-room Apartment", line: "No security yet" });
+    expect(roomStatus({ cribLevel: 2, level: 1, security: 3, crew: [], ride: null, now: NOW }).crib).toEqual({ title: "Corner House", line: "Security 3" });
   });
 
   it("falls back to a plain name for an unknown crib level", () => {
-    expect(roomStatus({ cribLevel: 99, security: 0, crew: [], ride: null, now: NOW }).crib.title).toBe("The Crib");
+    expect(roomStatus({ cribLevel: 99, level: 1, security: 0, crew: [], ride: null, now: NOW }).crib.title).toBe("The Crib");
   });
 
   it("shows the ride you are driving, or that there is none", () => {
-    expect(roomStatus({ cribLevel: 1, security: 0, crew: [], ride: "Old Bike", now: NOW }).garage).toEqual({ title: "Garage", line: "Riding: Old Bike" });
-    expect(roomStatus({ cribLevel: 1, security: 0, crew: [], ride: null, now: NOW }).garage.line).toBe("No ride");
+    expect(roomStatus({ cribLevel: 1, level: 1, security: 0, crew: [], ride: "Old Bike", now: NOW }).garage).toEqual({ title: "Garage", line: "Riding: Old Bike" });
+    expect(roomStatus({ cribLevel: 1, level: 1, security: 0, crew: [], ride: null, now: NOW }).garage.line).toBe("No ride");
   });
 
   it("counts crew against the slots the crib allows and flags the hurt", () => {
-    expect(roomStatus({ cribLevel: 1, security: 0, crew: [], ride: null, now: NOW }).squad.line).toBe("0/1 crew");
-    expect(roomStatus({ cribLevel: 2, security: 0, crew: crew(["lil_dre", null], ["big_ro", null]), ride: null, now: NOW }).squad.line).toBe("2/2 crew");
-    expect(roomStatus({ cribLevel: 3, security: 0, crew: crew(["lil_dre", NOW + 1], ["big_ro", NOW - 1]), ride: null, now: NOW }).squad.line).toBe("2/3 crew · 1 hurt");
+    expect(roomStatus({ cribLevel: 1, level: 3, security: 0, crew: [], ride: null, now: NOW }).squad.line).toBe("0/1 crew");
+    expect(roomStatus({ cribLevel: 2, level: 5, security: 0, crew: crew(["lil_dre", null], ["big_ro", null]), ride: null, now: NOW }).squad.line).toBe("2/2 crew");
+    expect(roomStatus({ cribLevel: 3, level: 7, security: 0, crew: crew(["lil_dre", NOW + 1], ["big_ro", NOW - 1]), ride: null, now: NOW }).squad.line).toBe("2/3 crew · 1 hurt");
   });
 });
 

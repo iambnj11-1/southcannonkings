@@ -96,8 +96,7 @@ export function CribPanel({
           <h3>{home.name}</h3>
           <div className="chips">
             <span><b>{home.garage}</b> garage</span>
-            <span><b>{home.crewSlots}</b> crew</span>
-            {nextHome && <span>Next: {nextHome.garage} / {nextHome.crewSlots}</span>}
+            {nextHome && <span>Next: {nextHome.garage} garage</span>}
           </div>
         </div>
         <button

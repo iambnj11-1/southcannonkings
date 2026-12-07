@@ -53,7 +53,7 @@ export async function postBail(characterId: string, now = Date.now()) {
  */
 export async function startNewLife(characterId: string) {
   const result = await db()
-    .prepare("UPDATE characters SET user_id = 'fallen:' || id WHERE id = ? AND status = 'dead'")
+    .prepare("UPDATE characters SET user_id = 'fallen:' || user_id || ':' || id WHERE id = ? AND status = 'dead'")
     .bind(characterId)
     .run();
   if (result.meta.changes !== 1) return { ok: false as const, reason: "You are still alive." };
@@ -71,11 +71,16 @@ export interface MemorialEntry {
   diedAt: number;
 }
 
-/** Everyone who has fallen, most recent first. */
-export async function getMemorial(): Promise<MemorialEntry[]> {
+/** Everyone who has fallen for this player (past lives included), most recent first. */
+export async function getMemorial(userId: string): Promise<MemorialEntry[]> {
+  const prefix = `fallen:${userId}:`;
   const { results } = await db()
-    .prepare("SELECT id, kind, name, og_key, role, level, cause, died_at FROM memorial ORDER BY died_at DESC")
-    .bind()
+    .prepare(
+      `SELECT id, kind, name, og_key, role, level, cause, died_at FROM memorial
+       WHERE character_id IN (SELECT id FROM characters WHERE user_id = ? OR substr(user_id, 1, ?) = ?)
+       ORDER BY died_at DESC`,
+    )
+    .bind(userId, prefix.length, prefix)
     .all<{ id: string; kind: "player" | "og"; name: string; og_key: string | null; role: string | null; level: number | null; cause: string; died_at: number }>();
   return results.map((row) => ({
     id: row.id,

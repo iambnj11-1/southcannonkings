@@ -1,4 +1,4 @@
-import { MAX_OG_RANK, findOg, healCost, rankPower, trainCost, type Og } from "@/server/catalog/ogs";
+import { MAX_OG_RANK, crewSlotsForLevel, findOg, nextSlotLevel, healCost, rankPower, trainCost, type Og } from "@/server/catalog/ogs";
 import { BAD_LOSS_PERCENT, BAD_MARGIN, HIT_LOSS_PERCENT, MAX_LOSS_PERCENT, RAID_SWING, type RaidOutcome } from "@/server/catalog/raids";
 import { CRIB_LEVELS, DEPOSIT_FEE_RATE, SECURITY_LEVELS, findCribLevel, findSecurityLevel } from "@/server/catalog/crib";
 
@@ -10,7 +10,8 @@ export interface CribState {
 export const DEFAULT_CRIB: CribState = { level: 1, security: 0 };
 
 export const garageSize = (cribLevel: number) => findCribLevel(cribLevel)?.garage ?? CRIB_LEVELS[0].garage;
-export const crewSlots = (cribLevel: number) => findCribLevel(cribLevel)?.crewSlots ?? CRIB_LEVELS[0].crewSlots;
+/** Crew slots open with your player level (not your crib). */
+export const crewSlots = crewSlotsForLevel;
 export const securityDefense = (securityLevel: number) => findSecurityLevel(securityLevel)?.defense ?? 0;
 
 /** The bank keeps 5% of a deposit, rounded up, never less than $1. */
@@ -124,7 +125,10 @@ export function checkHire(input: { og?: Og; level: number; cash: number; crewCou
   if (!og) return { ok: false, reason: "Unknown OG." };
   if (alreadyHired) return { ok: false, reason: `${og.name} already works for you.` };
   if (level < og.minLevel) return { ok: false, reason: `${og.name} will work with you at Level ${og.minLevel}.` };
-  if (crewCount >= slots) return { ok: false, reason: "Your crib has no room for more crew. Upgrade your home." };
+  if (crewCount >= slots) {
+    const next = nextSlotLevel(level);
+    return { ok: false, reason: next ? `No open crew slot. The next one opens at Level ${next}.` : "No open crew slot." };
+  }
   if (cash < og.price) return { ok: false, reason: "Not enough cash." };
   return { ok: true, cost: og.price };
 }
@@ -198,6 +202,6 @@ export function buildRiskSummary(input: {
     chance: raidChance({ heat: input.heat, cashOnHand: input.cash, lookout }),
     lookout,
     muscle,
-    slots: crewSlots(input.crib.level),
+    slots: crewSlots(input.level),
   };
 }

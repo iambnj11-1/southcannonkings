@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env } from "cloudflare:workers";
 import { getCharacter } from "@/server/db/characters";
+import { deadGuard } from "@/server/api-guard";
 
 const ALLOWED_ATTRIBUTES = new Set([
   "strength",
@@ -28,6 +29,8 @@ export async function POST(request: NextRequest) {
   }
 
   const character = await getCharacter();
+  const dead = deadGuard(character);
+  if (dead) return dead;
   if (!character) return NextResponse.json({ ok: false, reason: "Create a character first." }, { status: 404 });
   if (Number(character.unspent_skill_points) < 1) {
     return NextResponse.json({ ok: false, reason: "No skill points are available." }, { status: 409 });

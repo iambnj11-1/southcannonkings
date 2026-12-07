@@ -49,3 +49,12 @@ export const trainCost = (og: Og, rank: number) => {
   return step && rank > 1 ? Math.round((og.price * step.costShare) / 100) : null;
 };
 export const healCost = (og: Og) => Math.round(og.price * OG_HEAL_COST_SHARE);
+
+/** Your crew grows with you: a new crew slot opens at each of these player levels. */
+export const CREW_SLOT_LEVELS = [3, 5, 7, 10, 15] as const;
+
+/** How many crew you can have at a player level. */
+export const crewSlotsForLevel = (level: number) => CREW_SLOT_LEVELS.filter((at) => level >= at).length;
+
+/** The level that opens your next crew slot, or null when every slot is open. */
+export const nextSlotLevel = (level: number) => CREW_SLOT_LEVELS.find((at) => level < at) ?? null;

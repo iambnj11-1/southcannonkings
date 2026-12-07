@@ -1,4 +1,4 @@
-import { actionBlock } from "@/server/engine/danger";
+import { actionBlock, jailSentenceMs } from "@/server/engine/danger";
 import { env } from "cloudflare:workers";
 import { CHOP_ENERGY_COST, CHOP_VEHICLES, type ChopVehicle } from "@/server/catalog/chop-shop";
 import { applyXp } from "@/server/engine/progression";
@@ -130,9 +130,9 @@ export async function claimChop(characterId: string, jobId: string, now = Date.n
   if (now < job.completes_at) return { ok: false as const, reason: "The teardown is not finished.", retryAt: job.completes_at };
 
   const character = await database
-    .prepare("SELECT level, xp, origin_archetype, cash, heat, status, status_until FROM characters WHERE id = ?")
+    .prepare("SELECT level, xp, origin_archetype, cash, heat, status, status_until, arrest_count FROM characters WHERE id = ?")
     .bind(characterId)
-    .first<{ level: number; xp: number; origin_archetype: string; cash: number; heat: number; status: string; status_until: number | null }>();
+    .first<{ level: number; xp: number; origin_archetype: string; cash: number; heat: number; status: string; status_until: number | null; arrest_count: number }>();
   if (!character) return { ok: false as const, reason: "Character not found." };
   const blocked = actionBlock({ status: character.status, statusUntil: character.status_until, heat: character.heat, health: 100, now, ignoreHeat: true });
   if (blocked) return { ok: false as const, reason: blocked };
@@ -207,7 +207,7 @@ export async function claimChop(characterId: string, jobId: string, now = Date.n
       arrested ? 1 : 0,
       now,
       arrested ? 1 : 0,
-      now + 10 * 60 * 1000,
+      now + jailSentenceMs(newHeat, Number(character.arrest_count ?? 0)),
       now,
       arrested ? 1 : 0,
       now,

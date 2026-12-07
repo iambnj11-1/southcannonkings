@@ -3,7 +3,7 @@ import { attributeColumn as columnFor, findStreetJob, findTier } from "@/server/
 import { applyXp } from "@/server/engine/progression";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { EVENT_HEAT_SPIKE, EVENT_TIPOFF_ENERGY, jobPayout, rollJobEvent, streetJobSuccessChance } from "@/server/engine/job-math";
-import { actionBlock } from "@/server/engine/danger";
+import { actionBlock, jailSentenceMs } from "@/server/engine/danger";
 import { getHeatBand, getStreetArrestChance, randomPercent } from "@/server/engine/heat";
 
 interface JobsDatabase {
@@ -25,7 +25,7 @@ export async function runStreetJob(characterId: string, jobKey: string) {
 
   const character = await database
     .prepare(
-      "SELECT id, level, xp, cash, energy, heat, strength, dexterity, endurance, intelligence, charisma, street_smarts, status, status_until FROM characters WHERE id = ?",
+      "SELECT id, level, xp, cash, energy, heat, strength, dexterity, endurance, intelligence, charisma, street_smarts, status, status_until, arrest_count FROM characters WHERE id = ?",
     )
     .bind(characterId)
     .first<Record<string, number | string | null>>();
@@ -113,7 +113,7 @@ export async function runStreetJob(characterId: string, jobKey: string) {
       arrested ? 1 : 0,
       now,
       arrested ? 1 : 0,
-      now + 10 * 60 * 1000,
+      now + jailSentenceMs(newHeat, Number(character.arrest_count ?? 0)),
       now,
       arrested ? 1 : 0,
       now,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCharacter } from "@/server/db/characters";
+import { deadGuard } from "@/server/api-guard";
 import {
   buyBayUpgrade,
   buyRecoveryPass,
@@ -10,6 +11,8 @@ import { NextRequest } from "next/server";
 
 export async function POST(request: NextRequest) {
   const character = await getCharacter();
+  const dead = deadGuard(character);
+  if (dead) return dead;
   if (!character) return NextResponse.json({ ok: false, reason: "Create a character first." }, { status: 404 });
 
   const body = await request.json().catch(() => ({}));

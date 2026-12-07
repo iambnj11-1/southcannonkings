@@ -26,6 +26,7 @@ export default async function WorkshopPage() {
           skillPoints={Number(character.unspent_skill_points ?? 0)}
           status={roomStatus({
             cribLevel: crib.level,
+            level: Number(character.level),
             security: crib.security,
             crew: [],
             ride: active ? (findCar(active.modelKey)?.name ?? null) : null,

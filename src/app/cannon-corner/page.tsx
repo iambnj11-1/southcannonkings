@@ -8,7 +8,7 @@ export default async function CannonCornerPage() {
   if (!character) redirect("/create");
   return (
     <GameShell character={character}>
-      <CannonCornerPanel />
+      <CannonCornerPanel health={Number(character.health)} maxHealth={Number(character.max_health)} level={Number(character.level)} />
     </GameShell>
   );
 }

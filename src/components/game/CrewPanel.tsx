@@ -25,12 +25,15 @@ export function CrewPanel({
   level,
   cash,
   show,
+  onSelect,
 }: {
   crew: CrewMember[];
   risk: RiskSummary;
   level: number;
   cash: number;
   show: (text: string) => void;
+  /** When given, a crew member's name opens their detail view. */
+  onSelect?: (key: string) => void;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -88,7 +91,7 @@ export function CrewPanel({
         return (
           <article className={locked ? "row-card dim" : "row-card"} key={og.key}>
             <div>
-              <h3>{og.name}</h3>
+              <h3>{onSelect ? <button type="button" className="og-pick" onClick={() => onSelect(og.key)}>{og.name} ›</button> : og.name}</h3>
               <div className="chips">
                 <span className="role">{og.role === "lookout" ? "Lookout" : "Muscle"}</span>
                 <span><b>{effect}</b></span>

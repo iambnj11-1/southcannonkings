@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { DeathScreen } from "@/components/game/DeathScreen";
+import { HealthBanner } from "@/components/game/HealthBanner";
 import { HeatBanner } from "@/components/game/HeatBanner";
 import { PlayerBar } from "@/components/game/PlayerBar";
 import { NAV, activeNav } from "@/server/catalog/nav";
@@ -79,6 +80,7 @@ export function GameShell({
             </nav>
           )}
         </header>
+        {!dead && <HealthBanner health={Number(character?.health ?? 100)} maxHealth={Number(character?.max_health ?? 100)} />}
         {!dead && <HeatBanner heat={Number(character?.heat ?? 0)} syncedAt={Number(character?.heat_synced_at ?? 0)} />}
         <main className="game-content">{dead && pathname !== "/memorial" ? <DeathScreen name={String(character?.name ?? "You")} /> : children}</main>
       </div>

@@ -22,7 +22,6 @@ describe("crib catalog", () => {
       expect(CRIB_LEVELS[i].price).toBeGreaterThan(CRIB_LEVELS[i - 1].price);
       expect(CRIB_LEVELS[i].minLevel).toBeGreaterThan(CRIB_LEVELS[i - 1].minLevel);
       expect(CRIB_LEVELS[i].garage).toBeGreaterThan(CRIB_LEVELS[i - 1].garage);
-      expect(CRIB_LEVELS[i].crewSlots).toBeGreaterThan(CRIB_LEVELS[i - 1].crewSlots);
     }
   });
 
@@ -33,9 +32,10 @@ describe("crib catalog", () => {
     }
   });
 
-  it("starts at 3 garage spots, 1 crew slot, 0 Defense", () => {
+  it("starts at 3 garage spots, no crew slot until Level 3, 0 Defense", () => {
     expect(garageSize(1)).toBe(3);
-    expect(crewSlots(1)).toBe(1);
+    expect(crewSlots(1)).toBe(0);
+    expect([2, 3, 4, 5, 6, 7, 9, 10, 14, 15, 40].map(crewSlots)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
     expect(securityDefense(0)).toBe(0);
     expect(securityDefense(2)).toBe(14);
   });

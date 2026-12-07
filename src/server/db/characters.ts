@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { LOCAL_USER_ID, currentUserId, mayAdoptLocalCharacter } from "@/server/auth";
 import { applyEnergyRegen } from "@/server/engine/energy";
 import { applyHeatDecay } from "@/server/engine/heat-decay";
 import { resolveRaids } from "@/server/engine/raids";
@@ -14,14 +15,20 @@ interface CharacterDatabase {
   batch<T = unknown>(statements: unknown[]): Promise<T[]>;
 }
 
-export const LOCAL_USER_ID = "local-player";
+export { LOCAL_USER_ID };
 
 export async function getCharacter() {
   const database = (env as unknown as { DB: CharacterDatabase }).DB;
-  const row = await database
+  const userId = await currentUserId();
+  let row = await database
     .prepare("SELECT * FROM characters WHERE user_id = ?")
-    .bind(LOCAL_USER_ID)
+    .bind(userId)
     .first<Record<string, unknown>>();
+  // The character that existed before accounts belongs to the first signed-in person (or OWNER_EMAIL).
+  if (!row && mayAdoptLocalCharacter(userId)) {
+    await database.prepare("UPDATE characters SET user_id = ? WHERE user_id = ?").bind(userId, LOCAL_USER_ID).run();
+    row = await database.prepare("SELECT * FROM characters WHERE user_id = ?").bind(userId).first<Record<string, unknown>>();
+  }
   // Every page and action loads the character first, so Energy is always current,
   // and any raids that came due while you were away are resolved before you see anything.
   if (!row) return null;
@@ -41,6 +48,7 @@ export async function createCharacter(input: {
   attributes: Record<"strength" | "dexterity" | "endurance" | "intelligence" | "charisma" | "streetSmarts", number>;
 }) {
   const database = (env as unknown as { DB: CharacterDatabase }).DB;
+  const userId = await currentUserId();
   const existing = await getCharacter();
   if (existing) return { ok: false as const, reason: "A character already exists.", character: existing };
 
@@ -61,7 +69,7 @@ export async function createCharacter(input: {
     )
     .bind(
       id,
-      LOCAL_USER_ID,
+      userId,
       input.name,
       input.nickname ?? null,
       input.archetype,
