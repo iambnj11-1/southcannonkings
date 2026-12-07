@@ -11,6 +11,9 @@ export interface RaidReport {
   ogKey: string | null;
   defense: number;
   power: number;
+  ogDied?: boolean;
+  playerDamage?: number;
+  playerDied?: boolean;
 }
 
 /** A short line for one report. */
@@ -19,7 +22,9 @@ export function describeReport(report: RaidReport) {
   const hurt = report.ogKey ? findOg(report.ogKey)?.name : null;
   const parts = [`-$${report.cashLost.toLocaleString()}`];
   if (report.carDamage > 0) parts.push(`car -${report.carDamage}%`);
-  if (hurt) parts.push(`${hurt} hurt`);
+  if (hurt) parts.push(report.ogDied ? `${hurt} died` : `${hurt} hurt`);
+  if (report.playerDied) parts.push("you were killed");
+  else if ((report.playerDamage ?? 0) > 0) parts.push(`you took ${report.playerDamage} damage`);
   return parts.join(" · ");
 }
 

@@ -58,6 +58,8 @@ export const NAV: readonly NavSection[] = [
       { key: "jobs", label: "Jobs", href: "/jobs", blurb: "Work the streets for cash." },
       { key: "fights", label: "Fights", href: "/fight", blurb: "Take on rival crews." },
       { key: "turf", label: "Turf", href: "/turf", blurb: "Properties that earn while you are away." },
+      { key: "jail", label: "Jail", href: "/jail", blurb: "Serve your time or pay bail." },
+      { key: "memorial", label: "Memorial", href: "/memorial", blurb: "The ones we lost." },
     ],
   },
   {
@@ -108,6 +110,10 @@ export function activeNav(pathname: string): NavState {
       return { section: "gang", sub: "fights" };
     case "/turf":
       return { section: "gang", sub: "turf" };
+    case "/jail":
+      return { section: "gang", sub: "jail" };
+    case "/memorial":
+      return { section: "gang", sub: "memorial" };
     case "/garage":
     case "/garage/personal":
       return { section: "garage", sub: "room" };

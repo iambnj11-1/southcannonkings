@@ -18,7 +18,7 @@ describe("menu", () => {
     expect(subs("crib")).toEqual(["Room", "Loadout"]);
     expect(subs("lab")).toEqual(["Research", "Research archives"]);
     expect(subs("workshop")).toEqual(["Build facilities", "Armory"]);
-    expect(subs("gang")).toEqual(["Crew", "Jobs", "Fights", "Turf"]);
+    expect(subs("gang")).toEqual(["Crew", "Jobs", "Fights", "Turf", "Jail", "Memorial"]);
     expect(subs("garage")).toEqual(["Garage", "Chop Shop"]);
     expect(subs("corner")).toEqual([]);
   });
@@ -71,6 +71,8 @@ describe("activeNav", () => {
     expect(activeNav("/jobs")).toEqual({ section: "gang", sub: "jobs" });
     expect(activeNav("/fight")).toEqual({ section: "gang", sub: "fights" });
     expect(activeNav("/turf")).toEqual({ section: "gang", sub: "turf" });
+    expect(activeNav("/jail")).toEqual({ section: "gang", sub: "jail" });
+    expect(activeNav("/memorial")).toEqual({ section: "gang", sub: "memorial" });
   });
 
   it("puts the Safe House in the Crib and your character screens in the Loadout", () => {

@@ -77,10 +77,10 @@ export function PlayerBar({ player }: { player: PlayerSummary }) {
         <strong>{player.heat}%</strong>
       </div>
       {jailed && (
-        <div className="pb-jail" role="status">
+        <Link className="pb-jail" href="/jail" role="status">
           <span>Jail</span>
           <strong>{Math.max(1, Math.ceil((player.jailUntil - (now ?? 0)) / 60000))}m</strong>
-        </div>
+        </Link>
       )}
 
       {open && (

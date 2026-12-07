@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { applyEnergyRegen } from "@/server/engine/energy";
+import { applyHeatDecay } from "@/server/engine/heat-decay";
 import { resolveRaids } from "@/server/engine/raids";
 import { STARTER_CAR_CONDITION, STARTER_CAR_KEY } from "@/server/catalog/cars";
 
@@ -24,7 +25,7 @@ export async function getCharacter() {
   // Every page and action loads the character first, so Energy is always current,
   // and any raids that came due while you were away are resolved before you see anything.
   if (!row) return null;
-  return resolveRaids(await applyEnergyRegen(row));
+  return resolveRaids(await applyHeatDecay(await applyEnergyRegen(row)));
 }
 
 export async function createCharacter(input: {

@@ -36,7 +36,7 @@ function pinStyle(spot: GarageHotspot): CSSProperties {
  * Chop Shop, the shelves go to your items, and the doorway goes back to HQ.
  */
 export function GarageRoom({ cars, cash, energy, stealOdds, garage, rideLine, chop }: GarageRoomProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [now, setNow] = useState<number | null>(null);
   const { toast, show } = useToast();
 
@@ -60,7 +60,7 @@ export function GarageRoom({ cars, cash, energy, stealOdds, garage, rideLine, ch
 
   return (
     <div className="home-hub room-view">
-      <div className="hub-stage" style={{ "--ratio": GARAGE_IMAGE.width / GARAGE_IMAGE.height } as CSSProperties}>
+      <div className="hub-stage cover" style={{ "--ratio": GARAGE_IMAGE.width / GARAGE_IMAGE.height } as CSSProperties}>
         <div className="hub-ambient" aria-hidden="true" style={{ backgroundImage: `url(${garageArt.src})` }} />
         <div className="hub-scene">
           <img className="hub-art" src={garageArt.src} width={GARAGE_IMAGE.width} height={GARAGE_IMAGE.height} alt="Your garage: a bare concrete room with a workbench, shelves and a bike against the wall." />
@@ -70,24 +70,24 @@ export function GarageRoom({ cars, cash, energy, stealOdds, garage, rideLine, ch
               const pin = index === 0 ? <span className="spot-pin" style={pinStyle(spot)}>{spot.label}</span> : null;
               if (spot.action.kind === "link") {
                 return (
-                  <Link key={`${spot.key}-${index}`} className="spot" href={spot.action.href} style={place(rect)} aria-label={spot.label}>
+                  <Link key={`${spot.key}-${index}`} className="spot quiet" href={spot.action.href} style={place(rect)} aria-label={spot.label}>
                     {pin}
                   </Link>
                 );
               }
               return (
-                <button key={`${spot.key}-${index}`} type="button" className="spot" style={place(rect)} aria-label={spot.label} aria-pressed={open} onClick={() => setOpen((value) => !value)}>
+                <button key={`${spot.key}-${index}`} type="button" className="spot quiet" style={place(rect)} aria-label={spot.label} aria-pressed={open} onClick={() => setOpen((value) => !value)}>
                   {pin}
                 </button>
               );
             }),
           )}
 
-          <div className="hub-corner room-corner">
-            <span>The Garage</span>
-            <span><b>{rideLine}</b></span>
-            <Link className="room-chip" href="/chop-shop">{bayText}</Link>
-          </div>
+        </div>
+        <div className="hub-corner room-corner">
+          <span>The Garage</span>
+          <span><b>{rideLine}</b></span>
+          <Link className="room-chip" href="/chop-shop">{bayText}</Link>
         </div>
       </div>
 

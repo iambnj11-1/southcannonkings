@@ -1,3 +1,4 @@
+import { actionBlock } from "@/server/engine/danger";
 import { env } from "cloudflare:workers";
 import { CHOP_ENERGY_COST, CHOP_VEHICLES, type ChopVehicle } from "@/server/catalog/chop-shop";
 import { applyXp } from "@/server/engine/progression";
@@ -48,9 +49,8 @@ export async function boostVehicle(characterId: string, vehicleKey: string) {
       status_until: number | null;
     }>();
   if (!character) return { ok: false as const, reason: "Character not found." };
-  if (character.status === "jail" && character.status_until && character.status_until > Date.now()) {
-    return { ok: false as const, reason: "This character is restricted." };
-  }
+  const blocked = actionBlock({ status: character.status, statusUntil: character.status_until, heat: character.heat, health: 100, now: Date.now() });
+  if (blocked) return { ok: false as const, reason: blocked };
   const activeJobCount = await database
     .prepare(
       "SELECT COUNT(*) AS count FROM chop_jobs WHERE character_id = ? AND status = 'in_progress'",
@@ -134,9 +134,8 @@ export async function claimChop(characterId: string, jobId: string, now = Date.n
     .bind(characterId)
     .first<{ level: number; xp: number; origin_archetype: string; cash: number; heat: number; status: string; status_until: number | null }>();
   if (!character) return { ok: false as const, reason: "Character not found." };
-  if (character.status === "jail" && character.status_until && character.status_until > now) {
-    return { ok: false as const, reason: "This character is restricted." };
-  }
+  const blocked = actionBlock({ status: character.status, statusUntil: character.status_until, heat: character.heat, health: 100, now, ignoreHeat: true });
+  if (blocked) return { ok: false as const, reason: blocked };
   const facility = await database
     .prepare("SELECT security_level, tools_level FROM chop_shops WHERE character_id = ?")
     .bind(characterId)

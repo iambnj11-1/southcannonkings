@@ -12,6 +12,7 @@ import {
 import { carBonuses, checkSell, checkTune, pickCarModel, stealChance, type Car } from "@/server/engine/car-math";
 import { getCrib } from "@/server/engine/crib";
 import { garageSize } from "@/server/engine/crib-math";
+import { actionBlock } from "@/server/engine/danger";
 import { randomPercent } from "@/server/engine/heat";
 import { applyXp } from "@/server/engine/progression";
 
@@ -163,9 +164,8 @@ export async function stealCar(characterId: string) {
   const character = await readCharacter(characterId);
   if (!character) return { ok: false as const, reason: "Character not found." };
   const now = Date.now();
-  if (character.status === "jail" && Number(character.status_until ?? 0) > now) {
-    return { ok: false as const, reason: "You can't steal a car from Jail." };
-  }
+  const blocked = actionBlock({ status: character.status, statusUntil: character.status_until, heat: Number(character.heat), health: 100, now });
+  if (blocked) return { ok: false as const, reason: blocked };
   if (Number(character.energy) < STEAL_ENERGY_COST) return { ok: false as const, reason: "Not enough Energy." };
   const cars = await getCars(characterId);
   const spots = garageSize((await getCrib(characterId)).level);

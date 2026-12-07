@@ -15,6 +15,9 @@ export const SPLASH_ART = {
   armory: armoryPicture,
   chop: chopPicture,
   character: characterPicture,
+  // Placeholders until the jail and memorial pictures from ART_PROMPTS.md exist.
+  jail: chopPicture,
+  memorial: eastsidePicture,
 } as const satisfies Record<string, { src: string }>;
 
 export type SplashKey = keyof typeof SPLASH_ART;

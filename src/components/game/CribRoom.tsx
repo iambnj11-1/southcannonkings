@@ -64,7 +64,7 @@ export function CribRoom({ level, cash, bank, crib, risk, raid, reports, lastRes
 
   return (
     <div className="home-hub room-view">
-      <div className="hub-stage" style={{ "--ratio": CRIB_IMAGE.width / CRIB_IMAGE.height } as CSSProperties}>
+      <div className="hub-stage cover" style={{ "--ratio": CRIB_IMAGE.width / CRIB_IMAGE.height } as CSSProperties}>
         <div className="hub-ambient" aria-hidden="true" style={{ backgroundImage: `url(${cribArt.src})` }} />
         <div className="hub-scene">
           <img className="hub-art" src={cribArt.src} width={CRIB_IMAGE.width} height={CRIB_IMAGE.height} alt="Your crib: a boarded-up room with a worn couch, a folding table, a radio and a map on the wall." />
@@ -74,7 +74,7 @@ export function CribRoom({ level, cash, bank, crib, risk, raid, reports, lastRes
               const pin = index === 0 ? <span className="spot-pin" style={pinStyle(spot)}>{spot.label}{spot.key === "map" && perHour > 0 ? ` · $${perHour.toLocaleString()}/hr` : ""}</span> : null;
               if (spot.action.kind === "link") {
                 return (
-                  <Link key={`${spot.key}-${index}`} className="spot" href={spot.action.href} style={place(rect)} aria-label={spot.label}>
+                  <Link key={`${spot.key}-${index}`} className="spot quiet" href={spot.action.href} style={place(rect)} aria-label={spot.label}>
                     {pin}
                   </Link>
                 );
@@ -96,19 +96,19 @@ export function CribRoom({ level, cash, bank, crib, risk, raid, reports, lastRes
             }),
           )}
 
-          <div className="hub-corner room-corner">
-            <span>The Crib</span>
-            <span><b>{home.name}</b></span>
-            <button type="button" className={reports.length > 0 ? "room-chip hot" : "room-chip"} onClick={() => setOpen("raids")}>
-              {reports.length > 0
-                ? "Raid report waiting"
-                : raid.kind === "countdown"
-                  ? `Next raid check ${now === null ? "…" : formatCountdown(raid.at - now)}`
-                  : raid.kind === "grace"
-                    ? `Raids begin at Level ${raid.level}`
-                    : "Raid watch starting"}
-            </button>
-          </div>
+        </div>
+        <div className="hub-corner room-corner">
+          <span>The Crib</span>
+          <span><b>{home.name}</b></span>
+          <button type="button" className={reports.length > 0 ? "room-chip hot" : "room-chip"} onClick={() => setOpen("raids")}>
+            {reports.length > 0
+              ? "Raid report waiting"
+              : raid.kind === "countdown"
+                ? `Next raid check ${now === null ? "…" : formatCountdown(raid.at - now)}`
+                : raid.kind === "grace"
+                  ? `Raids begin at Level ${raid.level}`
+                  : "Raid watch starting"}
+          </button>
         </div>
       </div>
 

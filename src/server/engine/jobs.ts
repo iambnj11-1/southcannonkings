@@ -3,6 +3,7 @@ import { attributeColumn as columnFor, findStreetJob, findTier } from "@/server/
 import { applyXp } from "@/server/engine/progression";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { EVENT_HEAT_SPIKE, EVENT_TIPOFF_ENERGY, jobPayout, rollJobEvent, streetJobSuccessChance } from "@/server/engine/job-math";
+import { actionBlock } from "@/server/engine/danger";
 import { getHeatBand, getStreetArrestChance, randomPercent } from "@/server/engine/heat";
 
 interface JobsDatabase {
@@ -30,10 +31,8 @@ export async function runStreetJob(characterId: string, jobKey: string) {
     .first<Record<string, number | string | null>>();
 
   if (!character) return { ok: false as const, reason: "Character not found." };
-  const jailUntil = character.status_until ? Number(character.status_until) : 0;
-  if (character.status === "jail" && jailUntil > Date.now()) {
-    return { ok: false as const, reason: "This character is in Jail." };
-  }
+  const blocked = actionBlock({ status: character.status, statusUntil: character.status_until, heat: Number(character.heat), health: 100, now: Date.now() });
+  if (blocked) return { ok: false as const, reason: blocked };
   if (Number(character.level) < tier.minLevel) {
     return { ok: false as const, reason: `${job.name} unlocks at Level ${tier.minLevel}.` };
   }

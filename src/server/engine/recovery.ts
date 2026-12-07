@@ -33,7 +33,7 @@ export async function recoverCharacter(characterId: string, kind: RestKind, now 
   const database = (env as unknown as { DB: RecoveryDatabase }).DB;
   const character = await database
     .prepare(
-      "SELECT id, energy, max_energy, last_rested_at, last_napped_at, health, max_health FROM characters WHERE id = ?",
+      "SELECT id, energy, max_energy, last_rested_at, last_napped_at, health, max_health, status FROM characters WHERE id = ?",
     )
     .bind(characterId)
     .first<{
@@ -44,11 +44,14 @@ export async function recoverCharacter(characterId: string, kind: RestKind, now 
       last_napped_at: number | null;
       health: number;
       max_health: number;
+      status: string;
     }>();
 
   if (!character) {
     return { ok: false as const, reason: "Character not found." };
   }
+
+  if (character.status === "dead") return { ok: false as const, reason: "You are dead." };
 
   const lastActionAt = kind === "safe-house"
     ? character.last_rested_at
@@ -71,7 +74,7 @@ export async function recoverCharacter(characterId: string, kind: RestKind, now 
   const updateStatement = kind === "safe-house"
     ? database
         .prepare(
-          "UPDATE characters SET energy = ?, last_rested_at = ?, health = max_health, heat = MAX(0, heat - 15), status = 'active', status_until = NULL WHERE id = ? AND (last_rested_at IS NULL OR last_rested_at <= ?)",
+          "UPDATE characters SET energy = ?, last_rested_at = ?, health = max_health, heat = MAX(0, heat - 15) WHERE id = ? AND status != 'dead' AND (last_rested_at IS NULL OR last_rested_at <= ?)",
         )
         .bind(
           restoredEnergy,

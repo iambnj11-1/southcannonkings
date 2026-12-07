@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { DeathScreen } from "@/components/game/DeathScreen";
+import { HeatBanner } from "@/components/game/HeatBanner";
 import { PlayerBar } from "@/components/game/PlayerBar";
 import { NAV, activeNav } from "@/server/catalog/nav";
 
@@ -21,6 +23,7 @@ export function GameShell({
   const pathname = usePathname();
   const { section, sub } = activeNav(pathname);
   const current = NAV.find((entry) => entry.key === section);
+  const dead = character?.status === "dead";
 
   return (
     <div className="game-shell">
@@ -61,7 +64,7 @@ export function GameShell({
                 energySyncedAt: Number(character?.energy_synced_at ?? 0),
                 heat: Number(character?.heat ?? 0),
                 reputation: Number(character?.reputation ?? 0),
-                jailUntil: character?.status_until ? Number(character.status_until) : 0,
+                jailUntil: character?.status === "jail" && character?.status_until ? Number(character.status_until) : 0,
                 lastRestedAt: character?.last_rested_at ? Number(character.last_rested_at) : null,
               }}
             />
@@ -76,7 +79,8 @@ export function GameShell({
             </nav>
           )}
         </header>
-        <main className="game-content">{children}</main>
+        {!dead && <HeatBanner heat={Number(character?.heat ?? 0)} syncedAt={Number(character?.heat_synced_at ?? 0)} />}
+        <main className="game-content">{dead && pathname !== "/memorial" ? <DeathScreen name={String(character?.name ?? "You")} /> : children}</main>
       </div>
     </div>
   );

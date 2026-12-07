@@ -22,3 +22,6 @@ export const RAID_SWING = 10;
 export const BAD_MARGIN = -15;
 
 export type RaidOutcome = "held" | "hit" | "bad";
+
+/** A bad night also wounds you. At or below this much health, a bad night kills you. */
+export const RAID_PLAYER_DAMAGE = 15;

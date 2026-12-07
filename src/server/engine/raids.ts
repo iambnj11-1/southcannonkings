@@ -1,9 +1,10 @@
 import { env } from "cloudflare:workers";
-import { OG_INJURY_MS } from "@/server/catalog/ogs";
+import { OG_INJURY_MS, findOg } from "@/server/catalog/ogs";
 import {
   RAID_CAR_DAMAGE,
   RAID_CAR_MIN_CONDITION,
   RAID_MAX_ROLLS,
+  RAID_PLAYER_DAMAGE,
   RAID_MIN_CASH,
   RAID_MIN_LEVEL,
   RAID_WINDOW_MS,
@@ -25,6 +26,7 @@ import {
   type CrewMember,
 } from "@/server/engine/crib-math";
 import { getCars } from "@/server/engine/garage";
+import { takeHit } from "@/server/engine/danger";
 import { randomPercent } from "@/server/engine/heat";
 import type { RaidReport } from "@/server/engine/raid-report";
 
@@ -50,6 +52,7 @@ export async function resolveRaids(row: Record<string, unknown>, now = Date.now(
   const database = db();
   const characterId = String(row.id);
   const last = Number(row.last_raid_check_at ?? 0);
+  if (row.status === "dead") return row;
 
   if (!last) {
     await database
@@ -73,6 +76,7 @@ export async function resolveRaids(row: Record<string, unknown>, now = Date.now(
   const heat = Number(row.heat ?? 0);
 
   let cash = Number(row.cash);
+  let health = Number(row.health ?? 100);
   let carCondition = activeCar?.condition ?? 0;
   const crewState: CrewMember[] = crew.map((member) => ({ ...member }));
   // Step one parks the clock at -1, but only if nobody else moved it. Every later statement only applies
@@ -99,17 +103,31 @@ export async function resolveRaids(row: Record<string, unknown>, now = Date.now(
 
     let carDamage = 0;
     let hurtOg: string | null = null;
+    let ogDied = false;
+    let playerDamage = 0;
+    let playerDied = false;
     if (outcome === "bad") {
+      // A bad night wounds you, and can finish you off if you are already hurt.
+      const hit = takeHit(health, RAID_PLAYER_DAMAGE);
+      playerDamage = health - hit.health;
+      health = hit.health;
+      playerDied = hit.died;
       if (activeCar && carCondition > RAID_CAR_MIN_CONDITION) {
         carDamage = Math.min(RAID_CAR_DAMAGE, carCondition - RAID_CAR_MIN_CONDITION);
         carCondition -= carDamage;
       }
-      const healthy = crewState.filter((member) => isHealthy(member, now));
+      // One OG takes the hit. Someone already hurt does not survive a second one.
       const pickRoll = randomPercent();
-      if (healthy.length > 0) {
-        const victim = healthy[Math.floor((pickRoll * healthy.length) / 100)];
-        victim.injuredUntil = now + OG_INJURY_MS;
+      if (crewState.length > 0) {
+        const index = Math.floor((pickRoll * crewState.length) / 100);
+        const victim = crewState[index];
         hurtOg = victim.key;
+        if (isHealthy(victim, now)) {
+          victim.injuredUntil = now + OG_INJURY_MS;
+        } else {
+          ogDied = true;
+          crewState.splice(index, 1);
+        }
       }
     }
 
@@ -117,10 +135,10 @@ export async function resolveRaids(row: Record<string, unknown>, now = Date.now(
     statements.push(
       database
         .prepare(
-          `INSERT INTO raid_reports (id, character_id, occurred_at, outcome, cash_lost, car_damage, og_key, defense, power, seen)
-           SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 0 WHERE ${marker}`,
+          `INSERT INTO raid_reports (id, character_id, occurred_at, outcome, cash_lost, car_damage, og_key, defense, power, seen, og_died, player_damage, player_died)
+           SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ? WHERE ${marker}`,
         )
-        .bind(id, characterId, windowTime, outcome, loss, carDamage, hurtOg, defense, power, characterId),
+        .bind(id, characterId, windowTime, outcome, loss, carDamage, hurtOg, defense, power, ogDied ? 1 : 0, playerDamage, playerDied ? 1 : 0, characterId),
     );
     if (loss > 0) {
       statements.push(
@@ -142,7 +160,36 @@ export async function resolveRaids(row: Record<string, unknown>, now = Date.now(
           .bind(RAID_CAR_MIN_CONDITION, carDamage, activeCar.id, characterId),
       );
     }
-    if (hurtOg) {
+    if (playerDamage > 0) {
+      statements.push(
+        database.prepare(`UPDATE characters SET health = MAX(0, health - ?) WHERE id = ? AND ${marker}`).bind(playerDamage, characterId, characterId),
+      );
+    }
+    if (playerDied) {
+      statements.push(
+        database
+          .prepare(`UPDATE characters SET status = 'dead', status_until = NULL, health = 0 WHERE id = ? AND ${marker}`)
+          .bind(characterId, characterId),
+        database
+          .prepare(
+            `INSERT INTO memorial (id, character_id, kind, name, og_key, role, level, cause, died_at)
+             SELECT ?, id, 'player', name, NULL, NULL, level, ?, ? FROM characters WHERE id = ? AND ${marker}`,
+          )
+          .bind(`death:${characterId}`, "Killed in a raid on the crib.", windowTime, characterId, characterId),
+      );
+    }
+    if (hurtOg && ogDied) {
+      const og = findOg(hurtOg);
+      statements.push(
+        database.prepare(`DELETE FROM character_ogs WHERE character_id = ? AND og_key = ? AND ${marker}`).bind(characterId, hurtOg, characterId),
+        database
+          .prepare(
+            `INSERT INTO memorial (id, character_id, kind, name, og_key, role, level, cause, died_at)
+             SELECT ?, ?, 'og', ?, ?, ?, NULL, ?, ? WHERE ${marker}`,
+          )
+          .bind(`og:${characterId}:${hurtOg}:${windowTime}`, characterId, og?.name ?? hurtOg, hurtOg, og?.role ?? null, "Hurt twice in raids on the crib.", windowTime, characterId),
+      );
+    } else if (hurtOg) {
       statements.push(
         database
           .prepare(
@@ -152,6 +199,7 @@ export async function resolveRaids(row: Record<string, unknown>, now = Date.now(
           .bind(now + OG_INJURY_MS, characterId, hurtOg, now, characterId),
       );
     }
+    if (playerDied) break;
   }
 
   statements.push(
@@ -166,7 +214,7 @@ export async function resolveRaids(row: Record<string, unknown>, now = Date.now(
 export async function getUnseenReports(characterId: string): Promise<RaidReport[]> {
   const { results } = await db()
     .prepare(
-      "SELECT id, occurred_at, outcome, cash_lost, car_damage, og_key, defense, power FROM raid_reports WHERE character_id = ? AND seen = 0 ORDER BY occurred_at ASC",
+      "SELECT id, occurred_at, outcome, cash_lost, car_damage, og_key, defense, power, og_died, player_damage, player_died FROM raid_reports WHERE character_id = ? AND seen = 0 ORDER BY occurred_at ASC",
     )
     .bind(characterId)
     .all<{
@@ -178,6 +226,9 @@ export async function getUnseenReports(characterId: string): Promise<RaidReport[
       og_key: string | null;
       defense: number;
       power: number;
+      og_died: number;
+      player_damage: number;
+      player_died: number;
     }>();
   return results.map((row) => ({
     id: row.id,
@@ -188,6 +239,9 @@ export async function getUnseenReports(characterId: string): Promise<RaidReport[
     ogKey: row.og_key,
     defense: Number(row.defense),
     power: Number(row.power),
+    ogDied: Number(row.og_died) === 1,
+    playerDamage: Number(row.player_damage),
+    playerDied: Number(row.player_died) === 1,
   }));
 }
 

@@ -8,6 +8,7 @@ import {
 } from "@/server/catalog/fights";
 import { fighterPower, fightWinChance } from "@/server/engine/fight-math";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
+import { actionBlock } from "@/server/engine/danger";
 import { randomPercent } from "@/server/engine/heat";
 import { applyXp } from "@/server/engine/progression";
 
@@ -27,16 +28,15 @@ export async function fightRival(characterId: string, rivalKey: string) {
 
   const character = await database
     .prepare(
-      "SELECT level, xp, energy, health, strength, endurance, status, status_until FROM characters WHERE id = ?",
+      "SELECT level, xp, energy, health, heat, strength, endurance, status, status_until FROM characters WHERE id = ?",
     )
     .bind(characterId)
     .first<Record<string, number | string | null>>();
   if (!character) return { ok: false as const, reason: "Character not found." };
 
   const now = Date.now();
-  if (character.status === "jail" && Number(character.status_until ?? 0) > now) {
-    return { ok: false as const, reason: "You can't fight from Jail." };
-  }
+  const blocked = actionBlock({ status: character.status, statusUntil: character.status_until, heat: Number(character.heat), health: Number(character.health), now });
+  if (blocked) return { ok: false as const, reason: blocked };
   if (Number(character.level) < rival.minLevel) {
     return { ok: false as const, reason: `${rival.name} unlocks at Level ${rival.minLevel}.` };
   }

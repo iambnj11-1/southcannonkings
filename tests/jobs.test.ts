@@ -139,12 +139,24 @@ describe("runStreetJob (real SQL)", () => {
     expect(readCharacter(sqlite).heat).toBe(5);
   });
 
-  it("never lets Heat pass 100", async () => {
+  it("refuses to run at the Heat lockout, and works just under it", async () => {
     const { sqlite } = createTestDb();
-    insertCharacter(sqlite, { ...base, heat: 99 });
+    insertCharacter(sqlite, { ...base, heat: 85 });
+    const refused = await runStreetJob("c1", "courier");
+    expect(refused.ok).toBe(false);
+    expect(refused.ok === false && refused.reason).toMatch(/too hot/i);
+    expect(readCharacter(sqlite).energy).toBe(base.energy);
+
+    sqlite.prepare("UPDATE characters SET heat = 84").run();
     rolls(0, 20, 99);
-    await runStreetJob("c1", "courier");
-    expect(readCharacter(sqlite).heat).toBe(100);
+    expect((await runStreetJob("c1", "courier")).ok).toBe(true);
+    expect(readCharacter(sqlite).heat).toBeLessThanOrEqual(100);
+  });
+
+  it("refuses when dead", async () => {
+    const { sqlite } = createTestDb();
+    insertCharacter(sqlite, { ...base, status: "dead" });
+    expect((await runStreetJob("c1", "courier")).ok).toBe(false);
   });
 
   it("a tier II failure still pays 35% and cannot get you caught by that alone", async () => {

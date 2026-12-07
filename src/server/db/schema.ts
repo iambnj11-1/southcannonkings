@@ -26,6 +26,7 @@ export const characters = sqliteTable("characters", {
   streetSmarts: integer("street_smarts").notNull().default(5),
   status: text("status").notNull().default("active"),
   statusUntil: integer("status_until"),
+  heatSyncedAt: integer("heat_synced_at").notNull().default(0),
   lastRestedAt: integer("last_rested_at"),
   lastNappedAt: integer("last_napped_at"),
   lastArrestedAt: integer("last_arrested_at"),
@@ -153,4 +154,19 @@ export const raidReports = sqliteTable("raid_reports", {
   defense: integer("defense").notNull(),
   power: integer("power").notNull(),
   seen: integer("seen").notNull().default(0),
+  ogDied: integer("og_died").notNull().default(0),
+  playerDamage: integer("player_damage").notNull().default(0),
+  playerDied: integer("player_died").notNull().default(0),
+});
+
+export const memorial = sqliteTable("memorial", {
+  id: text("id").primaryKey(),
+  characterId: text("character_id").notNull(),
+  kind: text("kind").notNull(),
+  name: text("name").notNull(),
+  ogKey: text("og_key"),
+  role: text("role"),
+  level: integer("level"),
+  cause: text("cause").notNull(),
+  diedAt: integer("died_at").notNull(),
 });

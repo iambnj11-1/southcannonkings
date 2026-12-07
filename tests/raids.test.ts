@@ -246,17 +246,53 @@ describe("raid outcomes (real SQL)", () => {
     expect(reports(sqlite)).toEqual([expect.objectContaining({ car_damage: 0 })]);
   });
 
-  it("an already-injured OG is not hurt again; a healthy one is", async () => {
+  it("an already-injured OG does not survive a second hit and is remembered", async () => {
     const sqlite = setup();
     addOg(sqlite, "lil_dre", T0 + 99 * W);
-    addOg(sqlite, "big_ro"); // +10 Defense, so use the worst swing to still get a bad night
+    addOg(sqlite, "big_ro");
+    rolls(0, 0, 0, 0); // worst swing, and the first OG in line takes the hit
+
+    await resolveRaids(row(sqlite), T0 + W);
+
+    expect(reports(sqlite)).toEqual([expect.objectContaining({ og_key: "lil_dre", og_died: 1 })]);
+    expect(sqlite.prepare("SELECT og_key FROM character_ogs").all()).toEqual([{ og_key: "big_ro" }]);
+    expect(sqlite.prepare("SELECT kind, name, og_key FROM memorial").all()).toEqual([{ kind: "og", name: "Lil' Dre", og_key: "lil_dre" }]);
+  });
+
+  it("a healthy OG who takes the hit is only hurt", async () => {
+    const sqlite = setup();
+    addOg(sqlite, "lil_dre");
     rolls(0, 0, 0, 0);
 
     await resolveRaids(row(sqlite), T0 + W);
 
-    expect(reports(sqlite)).toEqual([expect.objectContaining({ og_key: "big_ro" })]);
+    expect(reports(sqlite)).toEqual([expect.objectContaining({ og_key: "lil_dre", og_died: 0 })]);
     const dre = sqlite.prepare("SELECT injured_until FROM character_ogs WHERE og_key = 'lil_dre'").get() as { injured_until: number };
-    expect(dre.injured_until).toBe(T0 + 99 * W);
+    expect(dre.injured_until).toBeGreaterThan(T0);
+    expect(sqlite.prepare("SELECT COUNT(*) AS count FROM memorial").get()).toEqual({ count: 0 });
+  });
+
+  it("a bad night wounds you, and kills you if you are too hurt to take it", async () => {
+    const sqlite = setup();
+    rolls(0, 0, 0, 0);
+    await resolveRaids(row(sqlite), T0 + W);
+    expect(readCharacter(sqlite).health).toBe(85);
+    expect(reports(sqlite)).toEqual([expect.objectContaining({ player_damage: 15, player_died: 0 })]);
+
+    const weak = setup({ health: 15 });
+    rolls(0, 0, 0, 0);
+    await resolveRaids(row(weak), T0 + W);
+    const after = readCharacter(weak);
+    expect(after.status).toBe("dead");
+    expect(after.health).toBe(0);
+    expect(weak.prepare("SELECT kind, cause FROM memorial").all()).toEqual([{ kind: "player", cause: "Killed in a raid on the crib." }]);
+  });
+
+  it("a dead character is never raided", async () => {
+    const sqlite = setup({ status: "dead", health: 0 });
+    rolls(0, 0, 0, 0);
+    await resolveRaids(row(sqlite), T0 + W);
+    expect(reports(sqlite)).toEqual([]);
   });
 
   it("with no crew, a bad night hurts nobody", async () => {
