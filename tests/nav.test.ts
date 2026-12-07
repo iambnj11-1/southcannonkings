@@ -12,15 +12,25 @@ describe("menu", () => {
     expect(NAV.map((section) => section.label)).toEqual(["HQ", "Crib", "Lab", "Workshop", "Gang", "Garage", "Corner"]);
   });
 
-  it("has the submenus you asked for", () => {
+  it("has the options you asked for under each section", () => {
     const subs = (key: NavKey) => NAV.find((section) => section.key === key)!.sub.map((item) => item.label);
     expect(subs("hq")).toEqual([]);
-    expect(subs("crib")).toEqual(["Room", "Loadout", "Items"]);
-    expect(subs("lab")).toEqual(["Skills", "Profile"]);
+    expect(subs("crib")).toEqual(["Room", "Loadout"]);
+    expect(subs("lab")).toEqual(["Research", "Research archives"]);
     expect(subs("workshop")).toEqual(["Build facilities", "Armory"]);
     expect(subs("gang")).toEqual(["Crew", "Jobs", "Fights", "Turf"]);
-    expect(subs("garage")).toEqual(["Garage", "Personal garage", "Chop Shop"]);
+    expect(subs("garage")).toEqual(["Garage", "Chop Shop"]);
     expect(subs("corner")).toEqual([]);
+  });
+
+  it("no longer has Items or Personal garage as separate options", () => {
+    const labels = NAV.flatMap((section) => section.sub.map((item) => item.label));
+    expect(labels).not.toContain("Items");
+    expect(labels).not.toContain("Personal garage");
+  });
+
+  it("gives every option a description for the hover menu", () => {
+    for (const section of NAV) for (const item of section.sub) expect(item.blurb.length, `${section.label} > ${item.label}`).toBeGreaterThan(10);
   });
 
   it("gives every section and item a unique key within its menu", () => {
@@ -35,7 +45,7 @@ describe("menu", () => {
     }
   });
 
-  it("opens each section on its first submenu item", () => {
+  it("opens each section on its first option", () => {
     for (const section of NAV.filter((entry) => entry.sub.length > 0)) expect(section.href).toBe(section.sub[0].href);
   });
 
@@ -45,14 +55,10 @@ describe("menu", () => {
 });
 
 describe("activeNav", () => {
-  it("finds the section and item for every menu link", () => {
+  it("finds the section and option for every menu link", () => {
     for (const section of NAV) {
-      const state = activeNav(pathOf(section.href), new URL(section.href, "http://x").searchParams.get("view"));
-      expect(state.section, section.href).toBe(section.key);
-      for (const item of section.sub) {
-        const itemState = activeNav(pathOf(item.href), new URL(item.href, "http://x").searchParams.get("view"));
-        expect(itemState, item.href).toEqual({ section: section.key, sub: item.key });
-      }
+      expect(activeNav(pathOf(section.href)).section, section.href).toBe(section.key);
+      for (const item of section.sub) expect(activeNav(pathOf(item.href)), item.href).toEqual({ section: section.key, sub: item.key });
     }
   });
 
@@ -67,18 +73,20 @@ describe("activeNav", () => {
     expect(activeNav("/turf")).toEqual({ section: "gang", sub: "turf" });
   });
 
-  it("puts the Safe House in the Crib, the Chop Shop in the Garage and the Chop pages in the Workshop", () => {
+  it("puts the Safe House in the Crib and your character screens in the Loadout", () => {
     expect(activeNav("/safe-house")).toEqual({ section: "crib", sub: "room" });
-    expect(activeNav("/chop-shop")).toEqual({ section: "garage", sub: "chop" });
-    expect(activeNav("/place/gym")).toEqual({ section: "workshop", sub: "facilities" });
-    expect(activeNav("/place/chop")).toEqual({ section: "workshop", sub: "facilities" });
+    expect(activeNav("/character")).toEqual({ section: "crib", sub: "loadout" });
+    expect(activeNav("/crib/items")).toEqual({ section: "crib", sub: "loadout" });
   });
 
-  it("picks the Lab item from the view and defaults to Skills", () => {
-    expect(activeNav("/character", "profile")).toEqual({ section: "lab", sub: "profile" });
-    expect(activeNav("/character", "skills")).toEqual({ section: "lab", sub: "skills" });
-    expect(activeNav("/character", null)).toEqual({ section: "lab", sub: "skills" });
-    expect(activeNav("/character", "anything-else")).toEqual({ section: "lab", sub: "skills" });
+  it("puts the Chop Shop in the Garage, and the old personal garage on the Garage", () => {
+    expect(activeNav("/chop-shop")).toEqual({ section: "garage", sub: "chop" });
+    expect(activeNav("/garage/personal")).toEqual({ section: "garage", sub: "room" });
+  });
+
+  it("puts the pages behind the grid pictures in the Workshop", () => {
+    expect(activeNav("/place/gym")).toEqual({ section: "workshop", sub: "facilities" });
+    expect(activeNav("/place/chop")).toEqual({ section: "workshop", sub: "facilities" });
   });
 
   it("ignores a trailing slash and reports nothing for unknown pages", () => {

@@ -70,6 +70,6 @@ export type GarageHotspot = RoomHotspot<GaragePanelKey>;
 export const GARAGE_HOTSPOTS: GarageHotspot[] = [
   { key: "bike", label: "Personal garage", action: { kind: "panel", panel: "personal" }, rects: [{ x: 41.0, y: 50.0, w: 20.0, h: 33.0 }] },
   { key: "workbench", label: "Chop Shop", action: { kind: "link", href: "/chop-shop" }, rects: [{ x: 13.0, y: 40.0, w: 17.0, h: 47.0 }] },
-  { key: "shelves", label: "Items", action: { kind: "link", href: "/crib/items" }, rects: [{ x: 71.5, y: 33.0, w: 21.5, h: 44.0 }] },
+  { key: "shelves", label: "Loadout", action: { kind: "link", href: "/crib/loadout" }, rects: [{ x: 71.5, y: 33.0, w: 21.5, h: 44.0 }] },
   { key: "door", label: "HQ", action: { kind: "link", href: "/city" }, rects: [{ x: 2.2, y: 33.0, w: 7.0, h: 60.0 }] },
 ];

@@ -3,6 +3,7 @@ import { getCharacter } from "@/server/db/characters";
 import { getOwnedProperties } from "@/server/engine/turf";
 import { HUB_LINKS } from "@/server/catalog/hub";
 import { GameShell } from "@/components/game/GameShell";
+import { SplashPage } from "@/components/game/SplashPage";
 import { TurfScreen } from "@/components/game/TurfScreen";
 
 export default async function TurfPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
@@ -18,7 +19,9 @@ export default async function TurfPage({ searchParams }: { searchParams: Promise
 
   return (
     <GameShell character={character}>
-      <TurfScreen owned={owned} level={Number(character.level)} cash={Number(character.cash)} syncedAt={Number(character.last_synced_at)} />
+      <SplashPage art="lounge">
+        <TurfScreen owned={owned} level={Number(character.level)} cash={Number(character.cash)} syncedAt={Number(character.last_synced_at)} />
+      </SplashPage>
     </GameShell>
   );
 }

@@ -158,7 +158,7 @@ describe("garage hotspots", () => {
     const action = (key: string) => GARAGE_HOTSPOTS.find((spot) => spot.key === key)!.action;
     expect(action("bike")).toEqual({ kind: "panel", panel: "personal" });
     expect(action("workbench")).toEqual({ kind: "link", href: "/chop-shop" });
-    expect(action("shelves")).toEqual({ kind: "link", href: "/crib/items" });
+    expect(action("shelves")).toEqual({ kind: "link", href: "/crib/loadout" });
     expect(action("door")).toEqual({ kind: "link", href: "/city" });
   });
 
@@ -175,5 +175,20 @@ describe("garage hotspots", () => {
   it("matches the cropped garage picture", () => {
     const file = readFileSync(new URL("../src/assets/hub/room-garage.webp", import.meta.url));
     expect(webpSize(file)).toEqual({ width: GARAGE_IMAGE.width, height: GARAGE_IMAGE.height });
+  });
+});
+
+describe("splash pictures", () => {
+  it("has the gang splash as a real WebP with the watermarks cropped off (wide and short)", () => {
+    const file = readFileSync(new URL("../src/assets/hub/splash-gang.webp", import.meta.url));
+    const size = webpSize(file);
+    expect(size).not.toBeNull();
+    // The original was 2000x1129. 90 pixels came off the top and 95 off the bottom to remove the badge and logo.
+    expect(size).toEqual({ width: 2000, height: 944 });
+  });
+
+  it("uses a character picture that is a real WebP", () => {
+    const file = readFileSync(new URL("../src/assets/characters/marcus-king.webp", import.meta.url));
+    expect(webpSize(file)).not.toBeNull();
   });
 });

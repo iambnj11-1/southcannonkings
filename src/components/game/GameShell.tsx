@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { PlayerBar } from "@/components/game/PlayerBar";
 import { NAV, activeNav } from "@/server/catalog/nav";
 
 /**
- * The frame around every screen: one sticky bar on top with the sections and the player's status, and
- * under it the submenu for the section you are in. The page itself scrolls underneath.
+ * The frame around every screen: one sticky bar on top with the sections and the player's status. Hover a
+ * section to see its options. Screens that cannot hover (phones, tablets, narrow windows) get a row of the
+ * current section's options under the bar instead. The page itself scrolls underneath.
  */
 export function GameShell({
   character,
@@ -18,8 +19,7 @@ export function GameShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const view = useSearchParams().get("view");
-  const { section, sub } = activeNav(pathname, view);
+  const { section, sub } = activeNav(pathname);
   const current = NAV.find((entry) => entry.key === section);
 
   return (
@@ -30,9 +30,21 @@ export function GameShell({
             <Link className="topbar-brand" href="/city" aria-label="South Cannon Kings HQ">SCK</Link>
             <nav className="topnav" aria-label="Primary">
               {NAV.map((entry) => (
-                <Link key={entry.key} href={entry.href} className={entry.key === section ? "active" : undefined} aria-current={entry.key === section ? "page" : undefined}>
-                  {entry.label}
-                </Link>
+                <div className="topnav-item" key={entry.key}>
+                  <Link href={entry.href} className={entry.key === section ? "active" : undefined} aria-current={entry.key === section ? "page" : undefined}>
+                    {entry.label}
+                  </Link>
+                  {entry.sub.length > 0 && (
+                    <div className="navdrop" role="menu" aria-label={`${entry.label} options`}>
+                      {entry.sub.map((item) => (
+                        <Link key={item.key} href={item.href} role="menuitem" className={entry.key === section && item.key === sub ? "active" : undefined}>
+                          <strong>{item.label}</strong>
+                          <small>{item.blurb}</small>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
             </nav>
             <PlayerBar

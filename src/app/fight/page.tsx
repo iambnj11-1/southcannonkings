@@ -4,6 +4,7 @@ import { getCharacter } from "@/server/db/characters";
 import { fighterPower, fightWinChance } from "@/server/engine/fight-math";
 import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { GameShell } from "@/components/game/GameShell";
+import { SplashPage } from "@/components/game/SplashPage";
 import { FightScreen } from "@/components/game/FightScreen";
 
 export default async function FightPage() {
@@ -23,7 +24,9 @@ export default async function FightPage() {
 
   return (
     <GameShell character={character}>
-      <FightScreen crewNote={bonuses.crewFightPower > 0 ? `Crew: +${bonuses.crewFightPower * 2}% win chance` : null} odds={odds} level={Number(character.level)} health={Number(character.health)} />
+      <SplashPage art="eastside">
+        <FightScreen crewNote={bonuses.crewFightPower > 0 ? `Crew: +${bonuses.crewFightPower * 2}% win chance` : null} odds={odds} level={Number(character.level)} health={Number(character.health)} />
+      </SplashPage>
     </GameShell>
   );
 }

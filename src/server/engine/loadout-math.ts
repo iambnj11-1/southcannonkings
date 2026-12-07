@@ -41,3 +41,17 @@ export function loadoutRows(tiers: GearTiers, ride: Car | undefined): LoadoutRow
   }
   return rows;
 }
+
+const STATS = [
+  ["strength", "Strength"],
+  ["dexterity", "Dexterity"],
+  ["endurance", "Endurance"],
+  ["intelligence", "Intelligence"],
+  ["charisma", "Charisma"],
+  ["street_smarts", "Street Smarts"],
+] as const;
+
+/** The six attributes with their current values, for the Loadout's stats section. Missing values show as 0. */
+export function characterStats(character: Record<string, unknown>) {
+  return STATS.map(([column, label]) => ({ label, value: Number(character[column] ?? 0) }));
+}

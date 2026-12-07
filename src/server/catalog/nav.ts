@@ -1,6 +1,6 @@
 /**
- * The menu: one bar of sections across the top, and a row of submenu items under the section you are in.
- * Pure data and logic, safe to import from the browser. Every `href` is a real page.
+ * The menu: one bar of sections across the top. Hover a section to see its options, each with a short
+ * description. Pure data and logic, safe to import from the browser. Every `href` is a real page.
  */
 export type NavKey = "hq" | "crib" | "lab" | "workshop" | "gang" | "garage" | "corner";
 
@@ -8,6 +8,8 @@ export interface SubItem {
   key: string;
   label: string;
   href: string;
+  /** One line shown under the label in the hover menu. */
+  blurb: string;
 }
 
 export interface NavSection {
@@ -25,18 +27,17 @@ export const NAV: readonly NavSection[] = [
     label: "Crib",
     href: "/crib",
     sub: [
-      { key: "room", label: "Room", href: "/crib" },
-      { key: "loadout", label: "Loadout", href: "/crib/loadout" },
-      { key: "items", label: "Items", href: "/crib/items" },
+      { key: "room", label: "Room", href: "/crib", blurb: "Bank, rest, security and raid watch." },
+      { key: "loadout", label: "Loadout", href: "/crib/loadout", blurb: "Your character, gear, items and stats." },
     ],
   },
   {
     key: "lab",
     label: "Lab",
-    href: "/character?view=skills",
+    href: "/lab",
     sub: [
-      { key: "skills", label: "Skills", href: "/character?view=skills" },
-      { key: "profile", label: "Profile", href: "/character?view=profile" },
+      { key: "research", label: "Research", href: "/lab", blurb: "Start a project to learn something new." },
+      { key: "archives", label: "Research archives", href: "/lab/archives", blurb: "Everything you have unlocked." },
     ],
   },
   {
@@ -44,8 +45,8 @@ export const NAV: readonly NavSection[] = [
     label: "Workshop",
     href: "/workshop",
     sub: [
-      { key: "facilities", label: "Build facilities", href: "/workshop" },
-      { key: "armory", label: "Armory", href: "/workshop/armory" },
+      { key: "facilities", label: "Build facilities", href: "/workshop", blurb: "Your places, and the dig sites still to build." },
+      { key: "armory", label: "Armory", href: "/workshop/armory", blurb: "Buy and upgrade weapons and armor." },
     ],
   },
   {
@@ -53,10 +54,10 @@ export const NAV: readonly NavSection[] = [
     label: "Gang",
     href: "/gang",
     sub: [
-      { key: "crew", label: "Crew", href: "/gang" },
-      { key: "jobs", label: "Jobs", href: "/jobs" },
-      { key: "fights", label: "Fights", href: "/fight" },
-      { key: "turf", label: "Turf", href: "/turf" },
+      { key: "crew", label: "Crew", href: "/gang", blurb: "Hire, heal and train your OGs." },
+      { key: "jobs", label: "Jobs", href: "/jobs", blurb: "Work the streets for cash." },
+      { key: "fights", label: "Fights", href: "/fight", blurb: "Take on rival crews." },
+      { key: "turf", label: "Turf", href: "/turf", blurb: "Properties that earn while you are away." },
     ],
   },
   {
@@ -64,9 +65,8 @@ export const NAV: readonly NavSection[] = [
     label: "Garage",
     href: "/garage",
     sub: [
-      { key: "room", label: "Garage", href: "/garage" },
-      { key: "personal", label: "Personal garage", href: "/garage/personal" },
-      { key: "chop", label: "Chop Shop", href: "/chop-shop" },
+      { key: "room", label: "Garage", href: "/garage", blurb: "Your cars, tuning and the cars you steal." },
+      { key: "chop", label: "Chop Shop", href: "/chop-shop", blurb: "Strip cars for parts and cash on a timer." },
     ],
   },
   { key: "corner", label: "Corner", href: "/cannon-corner", sub: [] },
@@ -77,8 +77,8 @@ export interface NavState {
   sub: string | null;
 }
 
-/** Which section and submenu item a page belongs to. `view` is the `?view=` value on the Lab pages. */
-export function activeNav(pathname: string, view?: string | null): NavState {
+/** Which section and submenu item a page belongs to. */
+export function activeNav(pathname: string): NavState {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   switch (path) {
     case "/":
@@ -87,12 +87,15 @@ export function activeNav(pathname: string, view?: string | null): NavState {
     case "/crib":
     case "/safe-house":
       return { section: "crib", sub: "room" };
+    // Your character (skills, profile) is part of the Loadout.
     case "/crib/loadout":
-      return { section: "crib", sub: "loadout" };
     case "/crib/items":
-      return { section: "crib", sub: "items" };
     case "/character":
-      return { section: "lab", sub: view === "profile" ? "profile" : "skills" };
+      return { section: "crib", sub: "loadout" };
+    case "/lab":
+      return { section: "lab", sub: "research" };
+    case "/lab/archives":
+      return { section: "lab", sub: "archives" };
     case "/workshop":
       return { section: "workshop", sub: "facilities" };
     case "/workshop/armory":
@@ -106,9 +109,8 @@ export function activeNav(pathname: string, view?: string | null): NavState {
     case "/turf":
       return { section: "gang", sub: "turf" };
     case "/garage":
-      return { section: "garage", sub: "room" };
     case "/garage/personal":
-      return { section: "garage", sub: "personal" };
+      return { section: "garage", sub: "room" };
     case "/chop-shop":
       return { section: "garage", sub: "chop" };
     case "/cannon-corner":

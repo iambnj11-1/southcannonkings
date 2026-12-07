@@ -4,6 +4,7 @@ import { getPlayerBonuses } from "@/server/engine/bonuses";
 import { getGearTiers } from "@/server/engine/gear";
 import { ArmoryScreen } from "@/components/game/ArmoryScreen";
 import { GameShell } from "@/components/game/GameShell";
+import { SplashPage } from "@/components/game/SplashPage";
 
 export default async function ArmoryPage() {
   const character = await getCharacter();
@@ -13,12 +14,14 @@ export default async function ArmoryPage() {
 
   return (
     <GameShell character={character}>
-      <ArmoryScreen
-        tiers={tiers}
-        level={Number(character.level)}
-        cash={Number(character.cash)}
-        summary={`Atk +${bonuses.attack} · Def +${bonuses.defense}`}
-      />
+      <SplashPage art="armory">
+        <ArmoryScreen
+          tiers={tiers}
+          level={Number(character.level)}
+          cash={Number(character.cash)}
+          summary={`Atk +${bonuses.attack} · Def +${bonuses.defense}`}
+        />
+      </SplashPage>
     </GameShell>
   );
 }
